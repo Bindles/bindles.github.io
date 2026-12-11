@@ -561,7 +561,7 @@ projects.forEach(project => {
     projectLinks.classList.add('mt-4', 'flex', 'justify-between', 'mt-auto');
 
     const projectUrl = document.createElement('a');
-    projectUrl.href = project.url || project.code_url;
+    projectUrl.href = project.url && project.url !== '#' ? project.url : project.code_url;
     projectUrl.textContent = 'View Project';
     projectUrl.classList.add('text-blue-500', 'hover:text-blue-700', 'font-semibold');
     projectUrl.target = '_blank';  // Opens in new tab
