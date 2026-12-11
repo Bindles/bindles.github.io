@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Parallel delivery: a practical skill for splitting independent coding work into file-disjoint cards, running flat waves, and verifying claims.">
+  <title>Parallel delivery — Skills</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #111827;
+      --panel: #1f2937;
+      --panel-2: #18202c;
+      --ink: #f9fafb;
+      --muted: #cbd5e1;
+      --faint: #94a3b8;
+      --line: #374151;
+      --blue: #60a5fa;
+      --blue-deep: #3b82f6;
+      --green: #86efac;
+      --mono: "SFMono-Regular", Consolas, "Liberation Mono", monospace;
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      color: var(--ink);
+      background:
+        radial-gradient(700px 340px at 10% -10%, rgba(96, 165, 250, .14), transparent 70%),
+        var(--bg);
+      font: 17px/1.7 ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+    a { color: var(--blue); text-underline-offset: 3px; }
+    a:hover { color: #bfdbfe; }
+    .nav {
+      width: min(980px, calc(100% - 32px));
+      margin: 0 auto;
+      padding: 20px 0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 18px;
+      border-bottom: 1px solid var(--line);
+    }
+    .brand { color: var(--ink); font-weight: 800; text-decoration: none; letter-spacing: -.02em; }
+    .back { color: var(--muted); font-size: 13px; text-decoration: none; }
+    .back:hover { color: var(--ink); }
+    main { width: min(820px, calc(100% - 32px)); margin: 0 auto; padding: 64px 0 80px; }
+    .kicker { margin: 0 0 14px; color: var(--green); font: 700 11px/1.4 var(--mono); letter-spacing: .14em; text-transform: uppercase; }
+    h1 { margin: 0; max-width: 760px; font-size: clamp(38px, 7vw, 64px); line-height: 1.02; letter-spacing: -.045em; }
+    h1 span { color: var(--blue); }
+    .dek { max-width: 700px; margin: 20px 0 0; color: var(--muted); font-size: clamp(17px, 2.2vw, 20px); line-height: 1.6; }
+    .meta { display: flex; flex-wrap: wrap; gap: 8px; margin: 24px 0 0; }
+    .pill { border: 1px solid var(--line); border-radius: 999px; padding: 5px 10px; color: var(--faint); font: 600 10px/1.4 var(--mono); letter-spacing: .05em; text-transform: uppercase; }
+    .actions { display: flex; flex-wrap: wrap; gap: 10px; margin: 30px 0 0; }
+    .button {
+      display: inline-flex; align-items: center; justify-content: center;
+      min-height: 44px; padding: 0 16px; border: 1px solid var(--line); border-radius: 9px;
+      color: var(--ink); font-size: 13px; font-weight: 700; text-decoration: none;
+      background: var(--panel);
+    }
+    .button:hover { border-color: var(--blue); color: var(--ink); }
+    .button.primary { border-color: var(--blue); color: #06121f; background: var(--blue); }
+    .button.primary:hover { background: #bfdbfe; color: #06121f; }
+    .section { margin-top: 54px; }
+    .section h2 { margin: 0 0 12px; font-size: 27px; line-height: 1.2; letter-spacing: -.025em; }
+    .section p { margin: 0 0 16px; color: var(--muted); }
+    .section p:last-child { margin-bottom: 0; }
+    .grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin-top: 18px; }
+    .card { padding: 18px; border: 1px solid var(--line); border-radius: 12px; background: var(--panel-2); }
+    .card h3 { margin: 0 0 7px; font-size: 15px; }
+    .card p { margin: 0; color: var(--faint); font-size: 13px; line-height: 1.6; }
+    .steps { margin: 18px 0 0; padding: 0; list-style: none; counter-reset: step; }
+    .steps li { position: relative; margin: 0 0 12px; padding: 15px 16px 15px 48px; border: 1px solid var(--line); border-radius: 11px; color: var(--muted); font-size: 14px; line-height: 1.6; background: var(--panel); counter-increment: step; }
+    .steps li::before { content: counter(step, decimal-leading-zero); position: absolute; left: 16px; top: 16px; color: var(--blue); font: 700 11px/1.4 var(--mono); }
+    .steps b { color: var(--ink); }
+    .note { margin: 22px 0 0; padding: 18px 20px; border: 1px solid rgba(134, 239, 172, .32); border-left: 3px solid var(--green); border-radius: 0 10px 10px 0; background: rgba(134, 239, 172, .06); color: var(--muted); font-size: 14px; line-height: 1.65; }
+    .note strong { display: block; margin-bottom: 4px; color: var(--green); font: 700 10px/1.4 var(--mono); letter-spacing: .1em; text-transform: uppercase; }
+    code { padding: 2px 6px; border: 1px solid var(--line); border-radius: 5px; color: var(--ink); background: rgba(96, 165, 250, .07); font: .86em/1.4 var(--mono); }
+    .foot { width: min(820px, calc(100% - 32px)); margin: 0 auto; padding: 22px 0 42px; border-top: 1px solid var(--line); color: var(--faint); font-size: 12px; }
+    .foot a { color: var(--muted); }
+    @media (max-width: 680px) {
+      main { padding-top: 42px; }
+      .grid { grid-template-columns: 1fr; }
+      .nav { align-items: flex-start; }
+      .back { text-align: right; }
+    }
+  </style>
+</head>
+<body>
+  <nav class="nav" aria-label="Skill navigation">
+    <a class="brand" href="../">Bindles</a>
+    <a class="back" href="../">← Back to portfolio</a>
+  </nav>
+
+  <main>
+    <header>
+      <p class="kicker">Skill / parallel-delivery</p>
+      <h1>Split the work. <span>Keep one tree.</span></h1>
+      <p class="dek">A practical schedule for independent coding work: file-disjoint cards, flat waves, an integration pass between waves, and checks that verify what an agent says it did.</p>
+      <div class="meta" aria-label="Skill facts">
+        <span class="pill">Agent workflow</span>
+        <span class="pill">≤6 per wave</span>
+        <span class="pill">Plain file</span>
+      </div>
+      <div class="actions">
+        <a class="button primary" href="https://github.com/Bindles/skills/blob/main/parallel-delivery/SKILL.md">Read the skill</a>
+        <a class="button" href="https://github.com/Bindles/skills">Open the repository</a>
+      </div>
+    </header>
+
+    <section class="section" aria-labelledby="what">
+      <h2 id="what">What it is for</h2>
+      <p>Use it when a task has several independent parts and wall-clock time matters. It turns the work into cards that own separate files, sends flat waves of cards, and integrates each wave before the next one starts.</p>
+      <p>Parallelism buys time. It does not buy quality. One integrator still reads the combined tree, resolves seams, and runs the full check.</p>
+    </section>
+
+    <section class="section" aria-labelledby="rules">
+      <h2 id="rules">The four rules</h2>
+      <div class="grid">
+        <article class="card"><h3>Disjoint files</h3><p>No two cards write the same path. If they do, merge the cards. Last-write-wins loses work without a warning.</p></article>
+        <article class="card"><h3>Contracts first</h3><p>Write the names, shapes, and seams before fan-out. If two cards could invent the same name, the contract is not ready.</p></article>
+        <article class="card"><h3>Flat waves</h3><p>Send at most six cards at a time. Subagents cannot spawn subagents, so depth comes from sequencing waves.</p></article>
+        <article class="card"><h3>Verify claims</h3><p>An agent report is a claim. Check the diff, the command, and its exit code. “Should work” is not evidence.</p></article>
+      </div>
+    </section>
+
+    <section class="section" aria-labelledby="loop">
+      <h2 id="loop">The loop</h2>
+      <ol class="steps">
+        <li><b>Decide.</b> Serialize if two cards touch one file, need a running interface, or depend on observed behavior.</li>
+        <li><b>Contract.</b> Fix the types, data shape, routes, fixtures, and names that cross a card boundary.</li>
+        <li><b>Cut cards.</b> Give each card an owner, a readable path set, a narrow check, and an explicit “do not touch” list.</li>
+        <li><b>Dispatch.</b> Start a flat wave of no more than six. Put the slowest card in the earliest wave.</li>
+        <li><b>Integrate.</b> Read the combined delta yourself. Resolve seams. Re-run the narrow checks on the combined tree.</li>
+        <li><b>Close.</b> Run the one check that covers the change. Name what you could not observe.</li>
+      </ol>
+      <p>Cards run narrow checks. Only the integrator runs the full build and full suite, because parallel builds collide on the same output tree.</p>
+    </section>
+
+    <section class="section" aria-labelledby="use">
+      <h2 id="use">Use it from the repository</h2>
+      <p>The skill is a Markdown file with a small front matter block. Read it, copy it into the agent workspace, or point an agent at the raw file when the task needs it.</p>
+      <div class="note">
+        <strong>Not auto-loaded</strong>
+        This is a plain repository file. It is not installed as a Freebuff account skill, so Freebuff does not load it in every chat. Use it only when the task calls for parallel delivery.
+      </div>
+    </section>
+  </main>
+
+  <footer class="foot">
+    <a href="../">Portfolio</a> · <a href="https://github.com/Bindles/skills">Skills repository</a> · <a href="https://github.com/Bindles/skills/blob/main/parallel-delivery/SKILL.md">SKILL.md</a>
+  </footer>
+</body>
+</html>
