@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>knuth-eye · find the 3% of code that owns the time</title>
+<meta name="description" content="A zero-dependency Node CLI and interactive profile atlas: the critical 3%, the 97% coverage set, a run timeline, files, hot lines and a reproducible bundle.">
+<meta name="author" content="Bindles">
+<meta name="theme-color" content="#f4f1e9">
+<link rel="canonical" href="https://bindles.github.io/knuth-eye.html">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='16' fill='%2314212a'/%3E%3Ccircle cx='16' cy='16' r='8' fill='none' stroke='%23f4f1e9' stroke-width='1.5'/%3E%3Ccircle cx='16' cy='16' r='3' fill='%238fd0ad'/%3E%3C/svg%3E">
+<meta property="og:type" content="website">
+<meta property="og:title" content="knuth-eye · find the 3% of code that owns the time">
+<meta property="og:description" content="A zero-dependency CPU profile atlas: the critical 3%, the 97% coverage set, a run timeline, files, hot lines and a reproducible bundle.">
+<meta property="og:url" content="https://bindles.github.io/knuth-eye.html">
+<meta property="og:image" content="https://bindles.github.io/img/knuth-eye.png">
+<meta property="og:image:width" content="1280">
+<meta property="og:image:height" content="676">
+<meta name="twitter:card" content="summary_large_image">
+<style>
+:root{--paper:#f4f1e9;--surface:#fffdf8;--ink:#14212a;--soft:#34454f;--muted:#64737a;--line:#d8d1c1;--blue:#0b5d8a;--blue-deep:#084766;--green:#256b4e;--green-soft:#e3efe7;--amber:#96621a;--mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;--serif:Charter,"Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif;--sans:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:radial-gradient(circle at 18% -12%,#fff,transparent 34rem),var(--paper);color:var(--ink);font:16px/1.6 var(--sans);-webkit-text-size-adjust:100%}a{color:var(--blue-deep);text-underline-offset:.16em}img{max-width:100%}.wrap{width:min(1120px,calc(100% - 48px));margin:auto}
+.top{border-bottom:1px solid var(--line);background:rgba(244,241,233,.86);backdrop-filter:blur(12px);position:sticky;top:0;z-index:5}.top .wrap{min-height:64px;display:flex;align-items:center;justify-content:space-between;gap:20px}.brand{display:flex;align-items:center;gap:9px;color:var(--ink);text-decoration:none;font-weight:650}.mark{width:26px;height:26px;border:1.5px solid var(--ink);border-radius:50%;display:grid;place-items:center}.mark:before{content:"";width:7px;height:7px;border-radius:50%;background:var(--blue);box-shadow:0 0 0 3px #e1edf3}.back{font-size:13px;text-decoration:none;color:var(--soft)}
+.hero{padding:clamp(54px,8vw,92px) 0 44px;display:grid;grid-template-columns:1.02fr .98fr;gap:clamp(32px,6vw,68px);align-items:center}.eyebrow{margin:0 0 18px;color:var(--blue-deep);font:600 10.5px/1.4 var(--mono);letter-spacing:.13em;text-transform:uppercase}.hero h1{margin:0;font-family:var(--serif);font-size:clamp(2.5rem,5.1vw,4.5rem);font-weight:600;line-height:.99;letter-spacing:-.045em;text-wrap:balance}.hero h1 em{color:var(--blue);font-style:italic}.lede{margin:22px 0 0;color:var(--soft);font-size:clamp(1rem,1.3vw,1.13rem);line-height:1.66;max-width:35rem}.actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:26px}.btn{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 17px;border:1px solid var(--ink);border-radius:999px;background:var(--ink);color:var(--paper);font:650 13.5px/1 var(--sans);text-decoration:none}.btn:hover{background:var(--blue-deep);border-color:var(--blue-deep);color:#fff}.btn.ghost{background:transparent;color:var(--ink)}.btn.ghost:hover{background:var(--surface);color:var(--blue-deep)}
+.shot{margin:0;border:1px solid var(--line);border-radius:13px;overflow:hidden;background:var(--surface);box-shadow:0 18px 44px rgba(20,33,42,.12)}.bar{display:flex;align-items:center;gap:7px;min-height:32px;padding:0 11px;background:#ebe6da;border-bottom:1px solid var(--line)}.dots{display:flex;gap:4px}.dots i{width:6px;height:6px;border-radius:50%;background:#bdb4a1}.url{flex:1;text-align:center;color:var(--muted);font:10px/1 var(--mono);overflow:hidden;white-space:nowrap;text-overflow:ellipsis}.offline{color:var(--green);font:600 9px/1 var(--mono);letter-spacing:.08em}.shot img{display:block;width:100%}.shot figcaption{padding:10px 12px;border-top:1px solid var(--line);color:var(--muted);font-size:11px}.shot figcaption b{color:var(--soft)}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);border-top:1px solid var(--line);border-bottom:1px solid var(--line)}.stat{padding:20px 22px 22px;border-right:1px solid var(--line)}.stat:last-child{border-right:0}.stat b{display:block;font-family:var(--serif);font-size:2rem;font-weight:600;line-height:1;letter-spacing:-.035em}.stat span{display:block;margin-top:8px;color:var(--muted);font-size:11px;line-height:1.45}.stat em{font-style:normal;color:var(--soft);font-weight:650}
+.section{padding:clamp(54px,7vw,82px) 0}.head{display:grid;grid-template-columns:1fr .7fr;gap:30px;align-items:end;margin-bottom:26px}.kicker{margin:0 0 12px;color:var(--amber);font:600 10px/1.4 var(--mono);letter-spacing:.12em;text-transform:uppercase}.head h2{margin:0;font-family:var(--serif);font-size:clamp(1.9rem,3.7vw,2.8rem);font-weight:600;line-height:1.06;letter-spacing:-.035em;text-wrap:balance}.head p{margin:0;color:var(--muted);font-size:14px;line-height:1.65}.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}.card{padding:22px;border:1px solid var(--line);border-radius:15px;background:var(--surface)}.card .tag{color:var(--muted);font:600 9px/1 var(--mono);letter-spacing:.1em;text-transform:uppercase}.card h3{margin:14px 0 0;font-family:var(--serif);font-size:1.25rem;font-weight:600;line-height:1.16;letter-spacing:-.02em}.card p{margin:8px 0 0;color:var(--muted);font-size:13px;line-height:1.62}
+.columns{display:grid;grid-template-columns:1fr 1fr;gap:36px;align-items:start}.copy p{color:var(--muted);font-size:14px;line-height:1.7}.copy h2{margin:0;font-family:var(--serif);font-size:clamp(1.9rem,3.5vw,2.7rem);font-weight:600;line-height:1.06;letter-spacing:-.035em}.copy ul{margin:16px 0 0;padding-left:18px;color:var(--soft);font-size:13.5px;line-height:1.7}.copy li{margin:7px 0}.copy code{padding:.1em .3em;border:1px solid var(--line);border-radius:4px;background:var(--surface);font:11.5px var(--mono);color:var(--blue-deep)}
+.terminal{border:1px solid #283942;border-radius:13px;background:#0f1a20;color:#d8e0df;overflow:hidden;box-shadow:0 18px 44px rgba(15,26,32,.16)}.term-head{min-height:40px;display:flex;align-items:center;gap:8px;padding:0 13px;border-bottom:1px solid #26373f;background:#14232b;color:#8a9ca2;font:10px/1 var(--mono)}.term-head span:nth-child(2){flex:1;text-align:center}.term-head .dots i{background:#3a4c54}.term pre{margin:0;padding:18px;overflow-x:auto;font:12px/1.8 var(--mono)}.term .p{color:#6f858c}.term .c{color:#f0f4ef}.term .n{color:#7f969b}.term .ok{color:#8fd0ad}
+.foot{border-top:1px solid var(--line);padding:30px 0;color:var(--muted);font:10.5px/1.5 var(--mono)}.foot .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px}.foot a{color:var(--soft);text-decoration:none}.foot a:hover{color:var(--blue)}
+@media(max-width:900px){.hero{grid-template-columns:1fr}.head{grid-template-columns:1fr;gap:12px}.grid{grid-template-columns:1fr 1fr}.columns{grid-template-columns:1fr}.shot{max-width:700px}}@media(max-width:640px){.wrap{width:calc(100% - 32px)}.hero{padding-top:40px}.hero h1{font-size:clamp(2.35rem,10vw,3.3rem)}.stats{grid-template-columns:1fr 1fr}.stat:nth-child(2){border-right:0}.stat:nth-child(1),.stat:nth-child(2){border-bottom:1px solid var(--line)}.grid{grid-template-columns:1fr}.head h2{font-size:2rem}}
+</style>
+</head>
+<body>
+<header class="top"><div class="wrap"><a class="brand" href="./"><span class="mark"></span>knuth-eye <small style="font:500 9px var(--mono);color:var(--muted);letter-spacing:.08em">v0.2.0</small></a><a class="back" href="./">← All projects</a></div></header>
+<main>
+<section class="wrap hero">
+  <div>
+    <p class="eyebrow">Developer tool · Node 22+ · MIT</p>
+    <h1>Find the <em>3%</em> of code that owns the time.</h1>
+    <p class="lede">A CPU profile gives you a flamegraph. <strong>knuth-eye</strong> gives you the answer: which few frames to optimize, how much they really own, and whether Knuth's 97/3 rule holds in your code.</p>
+    <div class="actions">
+      <a class="btn" href="https://knuth-eye-x8hmgc.freebuff.site/demo/">Open the live atlas →</a>
+      <a class="btn ghost" href="https://knuth-eye-x8hmgc.freebuff.site/blog/">Read the launch note</a>
+    </div>
+  </div>
+  <figure class="shot">
+    <div class="bar"><span class="dots"><i></i><i></i><i></i></span><span class="url">knuth-eye-out/report.html</span><span class="offline">OFFLINE</span></div>
+    <img src="img/knuth-eye.png" width="1280" height="676" alt="The knuth-eye profile atlas: verdict, critical frames and a zoomable flamegraph.">
+    <figcaption><b>The demo report.</b> One self-contained file, 4,200 samples, 125 code frames.</figcaption>
+  </figure>
+</section>
+<div class="wrap">
+  <div class="stats">
+    <div class="stat"><b>4 / 125</b><span>critical frames · the slowest 3% of code</span></div>
+    <div class="stat"><b>83.7%</b><span>of measured time inside those four frames</span></div>
+    <div class="stat"><b>74</b><span>frames needed to cover 97% of the time</span></div>
+    <div class="stat"><b>0</b><span>runtime dependencies, no network at runtime</span></div>
+  </div>
+</div>
+<section class="wrap section">
+  <div class="head"><div><p class="kicker">What it adds</p><h2>Not a picture. An instrument.</h2></div><p>The report puts the verdict, the evidence and the data-quality warnings on the same page. It opens offline and follows dark mode.</p></div>
+  <div class="grid">
+    <article class="card"><span class="tag">01 · Explore</span><h3>Zoom, search, read every frame.</h3><p>Click a frame to focus its subtree. Hover for self time, inclusive time, kind and the hottest site. Critical frames keep a blue outline.</p></article>
+    <article class="card"><span class="tag">02 · When</span><h3>See when the time happened.</h3><p>A 48-bucket timeline with the busiest 10% shaded. Profiles without timestamps omit the section instead of faking it.</p></article>
+    <article class="card"><span class="tag">03 · Where exactly</span><h3>From a percentage to a line.</h3><p>Self time rolled up by file, directory and exact <code>file:line</code>, plus inclusive time, depth, recursion and quality notes.</p></article>
+  </div>
+</section>
+<section class="wrap section" style="padding-top:0">
+  <div class="columns">
+    <div class="copy">
+      <p class="kicker">New in 0.2.0</p>
+      <h2>The verdict now comes with the evidence.</h2>
+      <p>The first release stopped at the critical set. This one adds the profile detail and a report built to be read, not just rendered.</p>
+      <ul>
+        <li><strong>An interactive atlas</strong> with a zoomable icicle, breadcrumb, search and exact tooltips.</li>
+        <li><strong>Files, directories and hot lines</strong> — the same self time grouped three ways.</li>
+        <li><strong>Timeline, wall clock, depth, recursion</strong> and a data-quality grade with reasons.</li>
+        <li><strong>One offline HTML file</strong> that embeds its own JSON; <code>--bundle</code> adds a deterministic, hashed zip.</li>
+        <li><strong>Honest at scale</strong> — tiny subtrees are grouped for the graph, critical paths are never folded.</li>
+      </ul>
+      <p style="margin-top:20px"><a href="https://github.com/Bindles/knuth-eye/releases/tag/v0.2.0">Release notes</a> · <a href="https://github.com/Bindles/knuth-eye">Source</a> · <a href="https://knuth-eye-x8hmgc.freebuff.site/blog/">Why a flamegraph needs a second act</a></p>
+    </div>
+    <div class="terminal">
+      <div class="term-head"><span class="dots"><i></i><i></i><i></i></span><span>~/knuth-eye</span><span></span></div>
+      <pre><span class="p">$</span> <span class="c">git clone https://github.com/Bindles/knuth-eye.git</span>
+<span class="p">$</span> <span class="c">cd knuth-eye</span>
+<span class="p">$</span> <span class="c">node bin/knuth-eye.mjs demo</span>
+<span class="n"># writes 6 artifacts to knuth-eye-out/</span>
+<span class="p">$</span> <span class="c">open knuth-eye-out/report.html</span>
+<span class="n"># macOS: open · Linux: xdg-open · Windows: start</span>
+<span class="p">$</span> <span class="c">node bin/knuth-eye.mjs run -- node --test</span>
+<span class="p">$</span> <span class="c">node bin/knuth-eye.mjs analyze app.cpuprofile --bundle</span>
+<span class="ok">54 tests · zero dependencies · MIT</span></pre>
+    </div>
+  </div>
+</section>
+</main>
+<footer class="foot"><div class="wrap"><span>Built by <a href="https://github.com/Bindles">Bindles</a> · v0.2.0 · MIT</span><span><a href="https://github.com/Bindles/knuth-eye">GitHub</a> · <a href="https://knuth-eye-x8hmgc.freebuff.site/demo/">Live demo</a> · <a href="./">Project map</a></span></div></footer>
+</body>
+</html>
