@@ -502,6 +502,13 @@
 // JavaScript for Projects Section
 const projects = [
     {
+        name: 'knuth-eye',
+        img: 'img/knuth-eye.png',
+        desc: 'A zero-dependency CPU profile atlas: find the critical 3% of slow code, see the 97% coverage set, and keep a reproducible report.',
+        url: 'https://knuth-eye-x8hmgc.freebuff.site/demo/',
+        code_url: 'https://github.com/bindlez/knuth-eye'
+    },
+    {
         name: 'x for Terminal',
         img: 'img/bash-x-02-folderguy.jpg',
         desc: 'Saves time by cding you into a dir while making it or making rails new app etc, no more "cd dir" after mk command',
@@ -554,7 +561,7 @@ projects.forEach(project => {
     projectLinks.classList.add('mt-4', 'flex', 'justify-between', 'mt-auto');
 
     const projectUrl = document.createElement('a');
-    projectUrl.href = project.code_url; // => url
+    projectUrl.href = project.url || project.code_url;
     projectUrl.textContent = 'View Project';
     projectUrl.classList.add('text-blue-500', 'hover:text-blue-700', 'font-semibold');
     projectUrl.target = '_blank';  // Opens in new tab
