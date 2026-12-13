@@ -16,7 +16,7 @@ function board(){
     for(const c of group){
       const d=make('details',''),title=make('summary','');
       title.append(make('small',c.id+'  /  '+c.phase.split(' · ')[1]),c.title);
-      const a=make('a','Related demo →');a.href='#demo-'+(c.id==='G02'?7:Math.min(6,c.id.charCodeAt(0)-65));
+      const a=make('a','Related demo →');a.href='#demo-'+(c.id==='G02'?7:c.id.startsWith('U')?0:Math.min(6,c.id.charCodeAt(0)-65));
       d.append(title,make('p','Depends on '+c.needs),make('b','Acceptance test'),make('p',c.test),a);
       lane.append(d);
     }
@@ -29,7 +29,7 @@ for(const line of data.spec.split('\n')){
   $('#spec').append(make(line.startsWith('## ')?'h2':'p',line.replace(/^## /,'').replace(/^\* /,'• ')));
 }
 const stories=[
-  ['Parse','Edit Ruby or its plan','Switch the input to Pseudocode. Change > to < and watch 7 become −3. Invalid operations stop translation.','pseudo'],
+  ['Parse','Edit Ruby or its plan','Choose UP Lang or Pseudocode on the left. Change > to < and watch 7 become −3. Invalid operations stop translation.','pseudo'],
   ['Replay','Follow the skipped branch','Pick the orange bar. The test fails for −3 and the running total stays at 2. Click a neighboring step to see what changes.','trace'],
   ['Compile','Inspect native lowering','Rust uses checked arithmetic. Compare the generated function with Ruby. The local harness matched 144 fixture cases.','rust','node verify.mjs'],
   ['Serve','Serve an Iron endpoint','The local controller returns 7 for [2,−3,5]. Bad input and overflow produce HTTP 400. Run the integration test from the Iron checkout.','rust','cargo test --locked -p iron-ruby-endpoint'],
