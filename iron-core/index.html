@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Iron × Codefield · Build journal</title><link rel="stylesheet" href="style.css"></head>
+<body><header><a href="https://github.com/Bindles/bindles#map">← Bindles</a><b>Iron <i>×</i> Codefield</b><a href="https://github.com/Bindles/iron/tree/codex/iron-core/tools/iron-core">Source ↗</a></header>
+<main><small>DEVELOPMENT JOURNAL &nbsp; / &nbsp; 12 DEC 2026</small>
+<h1>One program, many views.</h1>
+<p>Follow a Ruby method from its first line to a running Rust service. Explore the working prototype and the open questions.</p>
+<nav><a href="#board">Kanban</a><a href="#demo">Try the demo</a><a href="#spec">Full spec</a><a href="#journal">Build notes</a></nav>
+<div id="error" role="status"></div>
+<section id="board">
+<div class="filters"><input type="search" placeholder="Search tasks or IDs" aria-label="Find a task"><select aria-label="Workstream"><option value="">Every workstream</option></select><output></output></div>
+<div id="lanes"></div></section>
+<section id="demo" hidden>
+<div class="guide"></div>
+<article id="story"></article>
+<div class="split"><article><div class="controls"><select id="lang" aria-label="Source language"><option value="ruby">Ruby</option><option value="pseudo">Pseudocode</option></select><button id="reset">Reset</button><button id="net">Try net sum</button></div>
+<textarea spellcheck="false" aria-label="Edit source"></textarea><label>Integer input <input id="values" value="[2,-3,5]"></label></article>
+<article><div class="controls"><select id="target" aria-label="Result view"><option value="trace">Trace</option><option value="rust">Rust</option><option value="pseudo">Pseudocode</option><option value="python">Python</option><option value="go">Go</option><option value="ruby">Ruby</option><option value="ir">Iron IR</option></select><strong id="result"></strong></div>
+<div id="bars"></div><pre id="code"></pre></article></div>
+<p>Live in this browser · Only the portable subset is interpreted. Other languages are generated previews. Native, Rails and server checks are recorded local experiments.</p>
+</section>
+<section id="spec" hidden></section>
+<section id="journal" hidden><article><small>FIELD NOTE 01</small><h2>The edit that changed seven to four</h2>
+<p>The input was [2, −3, 5]. Our first Ruby method counted only positive numbers. The interpreter recorded exactly where the negative number was skipped. Drag through the trace to see the value of the accumulator before and after that decision.</p>
+<p>The same operation tree generated a checked Rust function. One version runs inside an Iron controller. Another lives in a reloadable Axum guest. Replacing the filter with a plain sum changed the running guest’s response to 4. A third edit used a dynamic Ruby operation outside the compiler’s contract. Translation stopped. The host continued serving 4. Restoring the original method returned 7 again.</p>
+<h2>Why the distinction matters</h2>
+<p>In the small Rails fixture, four files survived reconstruction. One service was eligible for translation. The scanner reported zero verified migrations. Those numbers answer different questions. Keeping them separate lets us raise the target without hiding untested behavior.</p>
+<h2>Next experiment</h2><p>Measure 100 edits under load. Record the time spent parsing, checking, building and swapping separately. Report failed generations alongside successful ones. The open cards G06 and G12 track the work.</p>
+<a href="#demo">Replay the example →</a> · <a href="https://github.com/Bindles/iron/tree/codex/iron-core/tools/iron-core#two-ways-to-serve-it">Reproduce locally ↗</a></article></section>
+</main><script type="module" src="site.js"></script></body></html>

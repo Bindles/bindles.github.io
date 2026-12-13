@@ -1,0 +1,553 @@
+{
+  "cards": [
+    {
+      "phase": "1 · Universal algorithms",
+      "id": "A01",
+      "state": "Verified",
+      "title": "Typed IR v1, Ruby Prism adapter, spans, deterministic interpreter",
+      "needs": "—",
+      "test": "Empty, mixed sign and nested expression fixtures preserve order and type errors identify a line"
+    },
+    {
+      "phase": "1 · Universal algorithms",
+      "id": "A02",
+      "state": "Verified",
+      "title": "Pseudocode authoring and round trip",
+      "needs": "A01",
+      "test": "Edit one comparison, reparse, observe changed result, reject malformed syntax"
+    },
+    {
+      "phase": "1 · Universal algorithms",
+      "id": "A03",
+      "state": "Verified",
+      "title": "Rust, Python, Go and Ruby generation",
+      "needs": "A01",
+      "test": "Run identical vectors on real targets, check errors and source mapping"
+    },
+    {
+      "phase": "1 · Universal algorithms",
+      "id": "A04",
+      "state": "Next",
+      "title": "Python, Rust and Go input parsers, consolidate Codefield JS, C++, C#, Java, Crystal",
+      "needs": "A02",
+      "test": "Translate each fixture both ways with no implicit JS fallback"
+    },
+    {
+      "phase": "1 · Universal algorithms",
+      "id": "A05",
+      "state": "Next",
+      "title": "Strings, maps, sets, arrays, recursion, functions, multiple arguments",
+      "needs": "A01",
+      "test": "Test Unicode, aliasing, hashes, nil and exception order with parity fixtures"
+    },
+    {
+      "phase": "1 · Universal algorithms",
+      "id": "A06",
+      "state": "Active",
+      "title": "Differential fuzzing, proof rules, compatibility matrix and performance budgets",
+      "needs": "A03",
+      "test": "Minimize a seeded mismatch, publish tested domains and measurements"
+    },
+    {
+      "phase": "2 · Codefield intelligence",
+      "id": "B01",
+      "state": "Verified",
+      "title": "Shared editor, source jumps, value history, forward and reverse stepping",
+      "needs": "A01",
+      "test": "Select a loop iteration and inspect accumulator and source without prints"
+    },
+    {
+      "phase": "2 · Codefield intelligence",
+      "id": "B02",
+      "state": "Verified",
+      "title": "Source diagnostics and concise failure display",
+      "needs": "A01",
+      "test": "Invalid syntax and unsupported methods show reason and location"
+    },
+    {
+      "phase": "2 · Codefield intelligence",
+      "id": "B03",
+      "state": "Next",
+      "title": "Universal Method Explorer, before/after, lazy or mutating flags, costs and equivalents",
+      "needs": "A05",
+      "test": "Hover a cross-language operation and compare original and changed values"
+    },
+    {
+      "phase": "2 · Codefield intelligence",
+      "id": "B04",
+      "state": "Next",
+      "title": "Beginner, developer and raw diagnostics, ownership analysis, suggested fix previews",
+      "needs": "B02",
+      "test": "Follow a mismatched type to origin and preview a reversible fix"
+    },
+    {
+      "phase": "2 · Codefield intelligence",
+      "id": "B05",
+      "state": "Active",
+      "title": "Branch, object, allocation, recursion and alias graphs, forked replay",
+      "needs": "B01,A05",
+      "test": "Replay two inputs side by side and stop at external effects"
+    },
+    {
+      "phase": "2 · Codefield intelligence",
+      "id": "B06",
+      "state": "Next",
+      "title": "LeetCode approach detection, hints, milestones and mastery across languages",
+      "needs": "B03",
+      "test": "Two Sum brute force and hash paths earn distinct milestones and independent test results"
+    },
+    {
+      "phase": "3 · Native Ruby",
+      "id": "C01",
+      "state": "Verified",
+      "title": "Ahead-of-time Rust compilation and live comparison",
+      "needs": "A03",
+      "test": "Compare Ruby, interpreter and rustc binaries and surface divergence"
+    },
+    {
+      "phase": "3 · Native Ruby",
+      "id": "C02",
+      "state": "Next",
+      "title": "Portable, native and compatible profiles with boundary manifests",
+      "needs": "C01",
+      "test": "Unsupported calls cannot enter strict builds, compatible retains Ruby explicitly"
+    },
+    {
+      "phase": "3 · Native Ruby",
+      "id": "C03",
+      "state": "Next",
+      "title": "Gradual types, specialization and runtime helpers",
+      "needs": "C02",
+      "test": "Check big integers, blocks, encoding, dispatch, exceptions and object identity against Ruby"
+    },
+    {
+      "phase": "3 · Native Ruby",
+      "id": "C04",
+      "state": "Next",
+      "title": "Native source maps, incremental builds and benchmark reports",
+      "needs": "C01",
+      "test": "Generated failure jumps to Ruby, cold and warm timing kept separate"
+    },
+    {
+      "phase": "4 · Iron web framework",
+      "id": "D01",
+      "state": "Verified",
+      "title": "Compile Ruby logic behind an actual Iron route",
+      "needs": "C01",
+      "test": "Real HTTP GET with mixed signs returns expected JSON and malformed data returns 400"
+    },
+    {
+      "phase": "4 · Iron web framework",
+      "id": "D02",
+      "state": "Next",
+      "title": "Ruby DSL for routes, controllers, filters and middleware",
+      "needs": "D01",
+      "test": "Generate nested resources and verify controller ordering and error responses"
+    },
+    {
+      "phase": "4 · Iron web framework",
+      "id": "D03",
+      "state": "Next",
+      "title": "ORM, associations, schema, validations, callbacks and migrations",
+      "needs": "D02",
+      "test": "Persist a relation, reject invalid data, roll back migration against Iron adapters"
+    },
+    {
+      "phase": "4 · Iron web framework",
+      "id": "D04",
+      "state": "Next",
+      "title": "Templates, auth, sessions, CSRF, background jobs, WebSockets, API docs",
+      "needs": "D02",
+      "test": "Exercise full signed-in CRUD, queued work and stream updates"
+    },
+    {
+      "phase": "4 · Iron web framework",
+      "id": "D05",
+      "state": "Active",
+      "title": "Development reload and native deployment",
+      "needs": "D03,D04",
+      "test": "Reload a changed route and smoke test standalone release without Node or Ruby"
+    },
+    {
+      "phase": "5 · Rails compatibility",
+      "id": "E01",
+      "state": "Verified",
+      "title": "Read-only Rails importer and migration report",
+      "needs": "A01",
+      "test": "Separate eligible service, runtime-dependent model, routes and gems. Never execute source"
+    },
+    {
+      "phase": "5 · Rails compatibility",
+      "id": "E02",
+      "state": "Next",
+      "title": "Rack handoff and isolated Ruby worker lifecycle",
+      "needs": "E01,D01",
+      "test": "Forward an unsupported route with cookies, timeouts and bounded concurrency"
+    },
+    {
+      "phase": "5 · Rails compatibility",
+      "id": "E03",
+      "state": "Next",
+      "title": "Generate native extensions and compatibility wrappers",
+      "needs": "E02",
+      "test": "Call a generated Rust method from Rails and preserve errors and values"
+    },
+    {
+      "phase": "5 · Rails compatibility",
+      "id": "E04",
+      "state": "Next",
+      "title": "Shadow comparison, migration dashboard and rollback",
+      "needs": "E03",
+      "test": "Replay safe recorded requests, detect mismatch, disable new path without double writes"
+    },
+    {
+      "phase": "5 · Rails compatibility",
+      "id": "E05",
+      "state": "Next",
+      "title": "Dependency, view, callback and autoload compatibility",
+      "needs": "E04",
+      "test": "Run selected real Rails projects and publish supported versions and blockers"
+    },
+    {
+      "phase": "6 · Language-independent creation",
+      "id": "F01",
+      "state": "Verified",
+      "title": "Selectable target views and mapped source without losing drafts",
+      "needs": "A03",
+      "test": "Switch targets while retaining input, trace and original Ruby"
+    },
+    {
+      "phase": "6 · Language-independent creation",
+      "id": "F02",
+      "state": "Next",
+      "title": "Bidirectional editing and language switching mid-solution",
+      "needs": "A04",
+      "test": "Reconcile edits and preserve comments, breakpoints and progress"
+    },
+    {
+      "phase": "6 · Language-independent creation",
+      "id": "F03",
+      "state": "Next",
+      "title": "Block, touch and deterministic voice editing",
+      "needs": "A05",
+      "test": "Speak filter, square and sum, change a block, undo, verify emitted code without AI"
+    },
+    {
+      "phase": "6 · Language-independent creation",
+      "id": "F04",
+      "state": "Next",
+      "title": "Universal package manifest, library wrappers, binaries, gems, Python, JS, HTTP, WASM and mobile exports",
+      "needs": "C02",
+      "test": "Call one package through each binding and verify types and error contracts"
+    },
+    {
+      "phase": "6 · Language-independent creation",
+      "id": "F05",
+      "state": "Next",
+      "title": "Profile-guided optimization and recommendation UI",
+      "needs": "C04,E04",
+      "test": "Benchmark candidate, verify outputs, reject slowdown and revert"
+    },
+    {
+      "phase": "6 · Language-independent creation",
+      "id": "F06",
+      "state": "Next",
+      "title": "Collaborative editing across languages and optional AI suggestions",
+      "needs": "F02",
+      "test": "Resolve concurrent edits without losing operations and require confirmation before AI changes"
+    },
+    {
+      "phase": "7 · Execution and projects",
+      "id": "G01",
+      "state": "Verified",
+      "title": "Lossless Ruby source decomposition",
+      "needs": "A01",
+      "test": "Hash rebuild of multiline UTF-8 comments and CRLF including unsupported code. Reject a changed fragment"
+    },
+    {
+      "phase": "7 · Execution and projects",
+      "id": "G02",
+      "state": "Verified",
+      "title": "Separate Codefield Scene Lab",
+      "needs": "B01",
+      "test": "Drag Energy to Satellite, see 135, detach, see 20. Keep original Board files untouched"
+    },
+    {
+      "phase": "7 · Execution and projects",
+      "id": "G03",
+      "state": "Verified",
+      "title": "Stage Ruby changes through Iron hot reload",
+      "needs": "C01",
+      "test": "Observe 7 → 4 on the same host, reject a dynamic method without losing 4, restore 7"
+    },
+    {
+      "phase": "7 · Execution and projects",
+      "id": "G04",
+      "state": "Active",
+      "title": "Local project impact map and source-linked tasks",
+      "needs": "B01",
+      "test": "Open a directory, navigate a cycle, create a task, edit an import, export and apply a patch in a scratch checkout"
+    },
+    {
+      "phase": "7 · Execution and projects",
+      "id": "G05",
+      "state": "Active",
+      "title": "Desktop-first workspace clarity",
+      "needs": "B01",
+      "test": "Test Playground, Practice, learning, inspector and task panes at 390, 820, 1480 and 1920 without overlap"
+    },
+    {
+      "phase": "7 · Execution and projects",
+      "id": "G06",
+      "state": "Ready",
+      "title": "Connect editor saves to the live guest with opt-in",
+      "needs": "G03",
+      "test": "Show staged, serving and rolled-back hashes. Reject a stale edit after a newer one"
+    },
+    {
+      "phase": "7 · Execution and projects",
+      "id": "G07",
+      "state": "Next",
+      "title": "Durable project workspaces and collaboration",
+      "needs": "G04",
+      "test": "Reopen after a file move, retain line anchors, reconcile edits without overwriting local changes"
+    },
+    {
+      "phase": "7 · Execution and projects",
+      "id": "G08",
+      "state": "Next",
+      "title": "Whole-system architecture view",
+      "needs": "G04,E01",
+      "test": "Map request → handler → model → SQL → cache, distinguish observed edges from guesses and navigate each source span"
+    },
+    {
+      "phase": "7 · Execution and projects",
+      "id": "G09",
+      "state": "Next",
+      "title": "Simulation and production replay",
+      "needs": "G08,B05",
+      "test": "Replay a sanitized failing request locally and prove zero live writes"
+    },
+    {
+      "phase": "7 · Execution and projects",
+      "id": "G10",
+      "state": "Next",
+      "title": "Runtime-aware team planning",
+      "needs": "G07,G08",
+      "test": "Attach a card to a failing test, propose the smallest affected suite and verify a fix before closure"
+    },
+    {
+      "phase": "7 · Execution and projects",
+      "id": "G11",
+      "state": "Active",
+      "title": "Public proof gallery and live status board",
+      "needs": "A03,G03",
+      "test": "Browse every phase and acceptance test. Run a demo and reproduce the evidence from source"
+    },
+    {
+      "phase": "7 · Execution and projects",
+      "id": "G12",
+      "state": "Ready",
+      "title": "Incremental generation performance",
+      "needs": "G03",
+      "test": "Benchmark 100 edits, cold and warm p50 and p95, include failures, RSS and service continuity under load"
+    },
+    {
+      "phase": "8 · Long-range research",
+      "id": "H01",
+      "state": "Ready",
+      "title": "Publish per-language coverage by construct",
+      "needs": "A03",
+      "test": "Separate source reconstruction, execution, emission, verification and proof for every supported version"
+    },
+    {
+      "phase": "8 · Long-range research",
+      "id": "H02",
+      "state": "Next",
+      "title": "Fifteen language input and output adapters",
+      "needs": "A04,H01",
+      "test": "Exercise 210 directed pairs on a shared corpus and publish unsupported cells"
+    },
+    {
+      "phase": "8 · Long-range research",
+      "id": "H03",
+      "state": "Next",
+      "title": "Reversible project decomposition",
+      "needs": "G01,H02",
+      "test": "Rebuild a multilingual repository byte-for-byte including comments, encodings, assets and generated boundaries"
+    },
+    {
+      "phase": "8 · Long-range research",
+      "id": "H04",
+      "state": "Next",
+      "title": "Structural editing across languages",
+      "needs": "F02,H03",
+      "test": "Rename a function once and preserve unrelated bytes, review every generated edit and undo"
+    },
+    {
+      "phase": "8 · Long-range research",
+      "id": "H05",
+      "state": "Next",
+      "title": "Equivalence certificates",
+      "needs": "A06",
+      "test": "Prove a bounded arithmetic transformation or supply a concrete counterexample"
+    },
+    {
+      "phase": "8 · Long-range research",
+      "id": "H06",
+      "state": "Next",
+      "title": "Runtime semantics and heap identities",
+      "needs": "A05",
+      "test": "Preserve cycles, aliases, laziness, dispatch and identity through a verified adapter or report a blocker"
+    },
+    {
+      "phase": "8 · Long-range research",
+      "id": "H07",
+      "state": "Next",
+      "title": "Ownership and lifetime explanations",
+      "needs": "H06,B04",
+      "test": "Explain a borrow failure in source terms and show which copies a proposed edit introduces"
+    },
+    {
+      "phase": "8 · Long-range research",
+      "id": "H08",
+      "state": "Next",
+      "title": "Concurrent execution contracts",
+      "needs": "H06",
+      "test": "Replay a race with deterministic scheduling, map cancellation and flag changed ordering"
+    },
+    {
+      "phase": "8 · Long-range research",
+      "id": "H09",
+      "state": "Next",
+      "title": "Cross-language package system",
+      "needs": "F04,H02",
+      "test": "Link a Ruby service and a Rust library, validate serialized values and preserve version pins"
+    },
+    {
+      "phase": "8 · Long-range research",
+      "id": "H10",
+      "state": "Next",
+      "title": "Dynamic compatibility islands",
+      "needs": "E02,H06",
+      "test": "Route a monkey patch through an isolated interpreter and compare exceptions and side effects"
+    },
+    {
+      "phase": "8 · Long-range research",
+      "id": "H11",
+      "state": "Next",
+      "title": "Rails application graduation",
+      "needs": "E05,H10",
+      "test": "Migrate a real app one route at a time with an audited coverage ledger and instant rollback"
+    },
+    {
+      "phase": "8 · Long-range research",
+      "id": "H12",
+      "state": "Next",
+      "title": "Cross-language debugger",
+      "needs": "B05,H04",
+      "test": "Step from Ruby to Rust to a generated view using a shared operation and stable breakpoints"
+    },
+    {
+      "phase": "8 · Long-range research",
+      "id": "H13",
+      "state": "Next",
+      "title": "Explain a performance regression visually",
+      "needs": "F05,H12",
+      "test": "Pin two runs, identify the first expensive changed operation and validate the fix on held-out data"
+    },
+    {
+      "phase": "8 · Long-range research",
+      "id": "H14",
+      "state": "Next",
+      "title": "Generate lessons from execution",
+      "needs": "B06,H12",
+      "test": "Turn a real failing trace into a prediction exercise, show divergence and preserve mastery on language switch"
+    },
+    {
+      "phase": "8 · Long-range research",
+      "id": "H15",
+      "state": "Next",
+      "title": "Offline mobile and voice authoring",
+      "needs": "F03,H04",
+      "test": "Complete a lesson using speech or touch alone with reversible operations and no cloud service"
+    },
+    {
+      "phase": "8 · Long-range research",
+      "id": "H16",
+      "state": "Next",
+      "title": "Reproducible release chain",
+      "needs": "H05,H09",
+      "test": "Rebuild a native artifact from a pinned manifest, verify provenance and reject tampering"
+    },
+    {
+      "phase": "8 · Long-range research",
+      "id": "H17",
+      "state": "Next",
+      "title": "Shared visual and textual project editing",
+      "needs": "G10,H04",
+      "test": "Two peers change the same operation in different languages, resolve the conflict and reproduce the final trace"
+    },
+    {
+      "phase": "8 · Long-range research",
+      "id": "H18",
+      "state": "Next",
+      "title": "Universal portability audit",
+      "needs": "H02,H03,H05,H11,H16",
+      "test": "Publish exact denominators, remaining blockers and failing seeds. Claim complete coverage only for an enumerated domain with evidence"
+    }
+  ],
+  "spec": "# Iron Core · one program, many views\n\n[Work board](BOARD.md) · [Iron doctrine](../../DOCTRINE.md) · [Rails porting ledger](../../PORTING.md) · [Framework manual](https://ironrails-vision-rhkd1q.freebuff.site/docs/readme)\n\n## Why\n\nA learner should be able to change languages midway through an algorithm and keep the reasoning, test cases and source intact. A Rails team should be able to move one expensive service into Iron while retaining a working deployment. Both need precise program semantics, readable diagnostics and a safe way back.\n\n## Boundaries\n\n* Iron Core owns source adapters, semantic analysis, versioned IR, interpretation, tracing, diagnostics, native generation and equivalence checks. Keep the authoring tool outside the web request path.\n* Codefield owns editing, previews, accessible controls, learning, progression and collaboration. Each view consumes the same revision. Cancel or discard stale observations. Work offline without AI. Preserve original text and comments even when regenerating a view.\n* Iron already owns application configuration, controllers, models, views, authentication, routing and the Tokio server. Generate small adapters against these APIs. Keep compiler dependencies out of deployed services. Track compatibility against the porting ledger and conformance fixtures.\n* Rails inventory is read-only. Never boot a project for discovery. Dynamic constructs stay with the source runtime unless a supported translation is established. No silent approximation, guessed fallback, or unrequested execution.\n\n## Contract\n\nA compilation unit has a language and version, original source, source spans, symbol identities, input/output contracts, typed expressions, structured control flow, effects and stable operation IDs. Each generated view maps target spans to source operations. Replay records operation, iteration, state and outcome. Preserve order, mutation, aliasing, exception paths and evaluation count when adding new constructs. Pin source and target runtime versions in release evidence.\n\nPortable admits only the intersection of specified operations. Native emits standalone code and rejects unsupported behavior. Compatible may keep a unit in Ruby with an explicit explanation and boundary contract. Outcomes are native, compatible, restricted or unsupported. Unsupported syntax and invalid inputs fail closed. A test match applies only to tested inputs. A proof claim requires a proof or exhaustive bounded domain. Never interpret a speedup as correctness evidence.\n\n## First release experiment\n\nOne Ruby method, one integer array argument, scalar arithmetic, sequential iteration, comparisons, conditional updates and a final integer result. Inputs and intermediate values are checked. Use Prism for parsing, a small interpreter for replay, deterministic pseudocode for editing, and separate target emitters. Use the same method as a Rails service fixture, a compiled Iron endpoint and an editable Codefield example. Compare original Ruby, IR and compiled results. When a source feature has ambiguous semantics, reject it at its source span. No Ruby eval or arbitrary Rust input on the web route.\n\n## Quality gates\n\n1. Each operation needs a positive example, rejection cases and an independent reference outcome. Cover empty inputs, boundaries, negative division, non-ASCII spans, mutation, errors and effects as applicable. Retain minimized counterexamples.\n2. Maintain provenance when moving between views. A generated-code error is a compiler issue unless reliably mapped back. Present short, developer and raw views with confidence and previewable fixes.\n3. Keep interactive previews bounded and local. Measure cold start, edit-to-preview latency, memory and execution separately. Compile on request, outside Tokio workers. Limit source, time, output and concurrent builds. Do not run untrusted projects.\n4. Require opt-in before side effects or code execution outside the portable language. Redact secrets in inventories, use explicit data contracts at runtime boundaries, test rollback before deployment, and isolate dynamic workers.\n5. Ship each phase independently with docs, fixtures and a reproducible acceptance command. The long-term matrix includes Linux, macOS, Windows, browser, mobile and WebAssembly. A feature is available only for tested combinations.\n\r\n## Platform target\n\nFor 15 languages, separate pairwise translators would require 210 directed paths. A common IR needs 15 readers and 15 writers, plus runtime policies, library mappings, source preservation and evidence for every supported pair. The proposed matrix includes Ruby, pseudocode as a separate authoring surface, and 14 additional languages including Python, Rust, Go, JavaScript, TypeScript, C, C++, C#, Java, Elixir, Crystal, Kotlin, Swift and Lua. This is a target. Input support today covers the documented Ruby and pseudocode subset.\n\n## What complete means\n\nTrack independent denominators for source bytes round-tripped, syntax nodes understood, effects modeled, operations emitted, observed paths tested and domains proven. Record unknowns and skipped files. A stored fragment has no implied semantics. For arbitrary programs no general procedure can decide equivalence in every case. Pursue 100% inside versioned, explicitly bounded domains and retain the original runtime elsewhere.\n\n## User journeys\n\n1. A learner edits an algorithm, predicts the next branch, replays state, compares source and target, then practices the same concept in another language. Progress belongs to operations and evidence.\n2. A developer imports a local project. The editor distinguishes static relationships from observed calls. A file edit surfaces dependent tests, a review task, a reversible patch and a replay. Dynamic dispatch stays unresolved until observed.\n3. A Rails maintainer inventories a service, extracts one candidate, compares recorded inputs on both paths and stages a verified guest. The running host keeps the previous generation on rejection. Production cutover requires isolated effects, measured latency and rollback.\n4. A team shares one program across source, graph, voice and scene views. Every edit identifies affected operations and a base revision. Conflicts require explicit resolution. A change is complete when the relevant tests and documentation match the shipped artifact.\n\n## Release gates\n\nThe Markdown board is canonical. Each verified card needs a reproducible command or demonstration. The public board is a generated snapshot. Promote only observed behavior and label examples, simulated results, static guesses, local-only features and production support separately. Keep the original Board independent. A public site must never receive private project source or compile arbitrary native programs.\r\n",
+  "source": "def positive_total(nums)\n  total = 0\n  nums.each do |n|\n    if n > 0\n      total += n\n    end\n  end\n  total\nend\n",
+  "net": "def net(nums)\n  nums.sum\nend\n",
+  "scan": {
+    "files": [
+      {
+        "path": "app/models/order.rb",
+        "role": "models",
+        "reconstructed": true,
+        "nodes": 16,
+        "status": "retain",
+        "reason": "Expected one plain Ruby method. Keep framework declarations in Ruby.",
+        "line": 1,
+        "extractable": []
+      },
+      {
+        "path": "app/services/positive_total.rb",
+        "role": "services",
+        "reconstructed": true,
+        "nodes": 24,
+        "status": "candidate",
+        "method": "positive_total",
+        "reason": "Portable method. Confirm input contract and run equivalence tests."
+      },
+      {
+        "path": "config/routes.rb",
+        "role": "configuration",
+        "reconstructed": true,
+        "nodes": 11,
+        "status": "retain",
+        "reason": "Rails configuration"
+      },
+      {
+        "path": "Gemfile",
+        "role": "dependencies",
+        "reconstructed": true,
+        "nodes": 11,
+        "status": "retain",
+        "reason": "Bundler dependencies",
+        "gems": [
+          "rails",
+          "pg"
+        ]
+      }
+    ],
+    "skipped": [],
+    "coverage": {
+      "inspected": 4,
+      "reconstructed": 4,
+      "candidates": 1,
+      "verified": 0
+    }
+  }
+}
