@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Iron × Codefield · Build journal</title><link rel="stylesheet" href="style.css?v=5662d08ff8f8"></head>
+<title>Iron × Codefield · Build journal</title><link rel="stylesheet" href="style.css?v=5276b20bf26a"></head>
 <body><header><a href="https://github.com/Bindles/bindles#map">← Bindles</a><b>Iron <i>×</i> Codefield</b><a href="https://github.com/Bindles/iron/tree/codex/iron-core/tools/iron-core">Source ↗</a></header>
 <main><small>DEVELOPMENT JOURNAL &nbsp; / &nbsp; 13 DEC 2026</small>
 <h1>One program, many views.</h1>
@@ -25,10 +25,15 @@
 <text x="20" y="32" fill="#c2daeb" font-family="monospace" id="orbit-label"></text></svg>
 </article>
 <div class="split"><article><div class="controls"><select id="lang" aria-label="Source language"><option value="ruby">Ruby</option><option value="up">UP Lang</option><option value="pseudo">Pseudocode</option></select><button id="reset">Reset</button><button id="net">Try net sum</button></div>
-<textarea spellcheck="false" aria-label="Edit source"></textarea><label>Integer input <input id="values" value="[2,-3,5]"></label></article>
+<textarea spellcheck="false" aria-label="Edit source"></textarea>
+<div class="controls"><label>Integer input <input id="values" value="[2,-3,5]"></label><button id="copy">Copy source</button><button id="undo" hidden>Undo fix</button></div>
+<section id="explore" aria-label="Operation explorer"><small>OPERATION EXPLORER</small><h3></h3><p></p><div></div></section>
+<div id="diagnostic" hidden><div class="controls"><select id="level" aria-label="Explanation"><option value="beginner">Beginner</option><option value="developer">Developer</option><option value="raw">Raw</option></select>
+<button id="jump">Go to line</button><button id="preview">Preview fix</button><button id="apply" hidden>Apply fix</button></div><pre id="reason"></pre></div></article>
 <article><div class="controls"><select id="target" aria-label="Result view"><option value="trace">Trace</option><option value="rust">Rust</option><option value="up">UP Lang</option><option value="pseudo">Pseudocode</option><option value="python">Python</option><option value="go">Go</option><option value="ruby">Ruby</option><option value="ir">Iron IR</option></select><strong id="result"></strong></div>
-<div id="bars"></div><pre id="code"></pre></article></div>
-<p>Live in this browser · Only the portable subset is interpreted. Other languages are generated previews. Native, Rails and server checks are recorded local experiments.</p>
+<div id="bars"></div><div class="controls"><button id="back" aria-label="Previous step">←</button><button id="next" aria-label="Next step">→</button><button id="pin">Set breakpoint</button><button id="resume" hidden>Continue</button><button id="locate">Show source</button></div>
+<pre id="code"></pre><div class="controls"><label>Compare input <input id="other" value="[2,3,5]"></label><button id="compare">Fork replay</button></div><pre id="fork" hidden></pre></article></div>
+<p id="scope">Runs locally in the browser. Editable language views accept the generated integer-array subset. The trace comes from Iron’s interpreter. Native checks run separately.</p>
 </section>
 <section id="spec" hidden></section>
 <section id="journal" hidden><article><small>FIELD NOTE 01</small><h2>The edit that changed seven to four</h2>
@@ -36,6 +41,7 @@
 <p>The same operation tree generated a checked Rust function. One version runs inside an Iron controller. Another lives in a reloadable Axum guest. Replacing the filter with a plain sum changed the running guest’s response to 4. A third edit used a dynamic Ruby operation outside the compiler’s contract. Translation stopped. The host continued serving 4. Restoring the original method returned 7 again.</p>
 <h2>Why the distinction matters</h2>
 <p>In the small Rails fixture, four files survived reconstruction. One service was eligible for translation. The scanner reported zero verified migrations. Those numbers answer different questions. Keeping them separate lets us raise the target without hiding untested behavior.</p>
-<h2>Next experiment</h2><p>Measure 100 edits under load. Record the time spent parsing, checking, building and swapping separately. Report failed generations alongside successful ones. The first warm run covered 100 edits at 933 ms median and 1,412 ms p95. All 2,190 probes agreed with the serving revision. G12 tracks cold start and host memory.</p>
+<h2>Across 100 edits</h2><p id="performance"></p>
+<h2>Which languages passed?</h2><p id="coverage"></p><div class="matrix" id="matrix"></div>
 <a href="#demo">Replay the example →</a> · <a href="https://github.com/Bindles/iron/tree/codex/iron-core/tools/iron-core#two-ways-to-serve-it">Reproduce locally ↗</a></article></section>
-</main><script type="module" src="site.js?v=5662d08ff8f8"></script></body></html>
+</main><script type="module" src="site.js?v=5276b20bf26a"></script></body></html>
