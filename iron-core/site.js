@@ -1,10 +1,14 @@
 const $=q=>document.querySelector(q);
 const make=(tag,text)=>{const el=document.createElement(tag);el.textContent=text;return el;};
 const version=new URL(import.meta.url).search;
-const data=await (await fetch('snapshot.json'+version)).json();
-const {cards}=data;
+let data,cards,loading;
+function loadData(){
+  return loading??=fetch('snapshot.json'+version).then(r=>r.json()).then(snapshot=>{
+    data=snapshot;cards=data.cards;
+  });
+}
 const phases=$('.filters select'),search=$('.filters input');
-for(const s of new Set(cards.map(c=>c.phase)))phases.add(new Option(s,s));
+
 function board(){
   const list=cards.filter(c=>(!phases.value||c.phase===phases.value)&&Object.values(c).join(' ').toLowerCase().includes(search.value.toLowerCase()));
   $('output').textContent=list.filter(c=>c.state==='Verified').length+' verified / '+list.length+' cards';
@@ -32,10 +36,12 @@ function board(){
     lanes.append(lane);
   }
 }
-search.oninput=phases.onchange=board;board();
+search.oninput=phases.onchange=board;
+function setupSpec(){
 for(const line of data.spec.split('\n')){
   if(!line||line.startsWith('[')||line.startsWith('# '))continue;
   $('#spec').append(make(line.startsWith('## ')?'h2':'p',line.replace(/^## /,'').replace(/^\* /,'• ')));
+}
 }
 const stories=[
   ['Parse','Edit Ruby or its plan','Choose UP Lang or Pseudocode on the left. Change > to < and watch 7 become −3. Invalid operations stop translation.','pseudo'],
@@ -47,7 +53,7 @@ const stories=[
   ['Reload','Change a live service','Choose Try net sum. The interpreter changes to 4. A separate test on the real Iron host observed 7 → 4 → 4 after a refused dynamic call → 7 after restore. Start the demo host with --ruby on port 8792 before running the test.','trace','node test-live.mjs']
 ];
 stories.push(['Scene','Turn a number into an orbit','The method result drives the radius. Move the multiplier or edit the input. Try net sum to see the orbit shrink on the same data. The radius is limited to 12–100 scene units.']);
-const source=$('textarea'),lang=$('#lang'),values=$('#values'),view=$('#target');
+const source=$('#demo textarea'),lang=$('#lang'),values=$('#values'),view=$('#target');
 function orbit(){
   const n=run?.result,k=Number($('#factor').value),r=Number.isFinite(n)?Math.min(100,Math.max(12,n*k)):0;
   $('#radius').textContent=r?n+' × '+k+' → '+r+' units'+(n*k===r?'':' (limited)'):'Check source';
@@ -56,6 +62,7 @@ function orbit(){
 }
 $('#factor').oninput=orbit;
 const labels={ruby:'Ruby',python:'Python',rust:'Rust',go:'Go',javascript:'JavaScript',typescript:'TypeScript',c:'C',cpp:'C++',csharp:'C#',java:'Java',kotlin:'Kotlin',swift:'Swift',lua:'Lua',crystal:'Crystal',elixir:'Elixir',pseudo:'Pseudocode',up:'UP Lang'};
+function setupJournal(){
 const runtime=new Set(['ruby','rust','python','go','javascript','typescript','c','cpp','csharp']);
 const matrix=data.matrix;
 const {warm,cold}=data;
@@ -63,9 +70,10 @@ const {reduction,metrics}=data.verification;
 $('#audit').textContent='Seed '+reduction.seed+' produced a disagreement between two different programs. The smallest retained input was ['+reduction.values+'], returning '+reduction.results.join(' and ')+'. No translation differences were observed on this corpus. Java, Kotlin, Swift, Lua, Elixir and Crystal still lack runtime results. The richer UP collection grammar runs in the interpreter only.';
 $('#batches').textContent=metrics.map(m=>m.method+'   '+m.p95Ms+' ms').join('\n');
 $('#performance').textContent=warm.clients+' readers made '+warm.requests.toLocaleString('en-US')+' requests with '+warm.bad+' invalid replies. The median edit took '+warm.totalMs[0]+' ms and p95 took '+warm.totalMs[1]+' ms. The host’s sampled working set peaked at '+(warm.serverWorkingSetBytes.peak/1048576).toFixed(1)+' MiB. Across '+cold.completed+' fresh processes with cached Cargo artifacts, the first correct HTTP response took '+cold.hostMs[0]+' ms at the median and '+cold.hostMs[1]+' ms at p95.';
-$('#coverage').textContent=matrix.passed+' of '+matrix.pairs+' directed pairs passed '+matrix.checks.toLocaleString('en-US')+' interpreter checks after translation through pseudocode. Each pair used four programs and 36 inputs. Runtime checks compare generated code to the original Ruby on the same inputs.';
+$('#coverage').textContent=matrix.passed+' of '+matrix.pairs+' directed pairs passed '+matrix.checks.toLocaleString('en-US')+' interpreter checks through pseudocode and another '+matrix.upChecks.toLocaleString('en-US')+' through UP. Each pair used four programs and 36 inputs. Runtime checks compare generated code to the original Ruby on the same inputs.';
 for(const [name,row] of Object.entries(matrix.rows)){
   for(const field of [labels[name],Object.values(row).filter(c=>c.programs===4).length+' / 14 targets',runtime.has(name)?'144 runtime checks':'IR checks only'])$('#matrix').append(make('span',field));
+}
 }
 for(const select of [lang,view])for(const key of Object.keys(labels)){
   if(![...select.options].some(o=>o.value===key))select.add(new Option(labels[key],key));
@@ -259,11 +267,31 @@ $('#graph').onclick=()=>{
 };
 $('#reset').onclick=()=>reset();$('#net').onclick=()=>reset(true);
 stories.forEach(([label],i)=>{const b=make('button',(i+1)+' · '+label);b.onclick=()=>location.hash='demo-'+i;$('.guide').append(b);});
-let labs;
+let labs,showcase,pendingDebug;
 async function route(){
-  const [,name,num]=location.hash.match(/^#(board|demo|spec|journal|labs)(?:-([0-7]))?$/)||['','board',0];
+  const [,name,num]=location.hash.match(/^#(board|demo|spec|journal|labs|up|showcase)(?:-([0-7]))?$/)||['','showcase',0];
+  const headings={up:'Learn UP in one example.',demo:'Step through the same program.',labs:'Learn from a running program.',board:'What has been tested?',journal:'Build notes and measurements.',spec:'How Iron and UP fit together.'};
+  $('h1').textContent=headings[name]||'Write Ruby. Run Rust.';
+  $('main>p').textContent=name==='board'?'Each card lists its acceptance test, command and measured limits.':name==='up'?'One editable language connects your source, the trace and the compiled app.':'Iron builds the program. Codefield shows how it works. Change one line and watch UP carry the edit across languages.';
+  if(location.pathname.includes('/app/iron-engine/')){
+    const back=$('header a');back.href='../index.html';back.textContent='← Codefield';
+  }
   for(const s of document.querySelectorAll('main>section'))s.hidden=s.id!==name;
   for(const a of document.querySelectorAll('nav a'))a.classList.toggle('active',a.hash==='#'+name);
+  if(name==='showcase'){
+    showcase??=Promise.all([import('./core.js'+version),import('./showcase.js'+version)]).then(([core,ui])=>
+      ui.start(core,labels,state=>{pendingDebug=state;location.hash='demo-1';}));
+    await showcase;
+    return;
+  }
+  if(name==='up')return;
+  await loadData();
+  if(name==='board'&&phases.options.length===1){
+    for(const s of new Set(cards.map(c=>c.phase)))phases.add(new Option(s,s));
+    board();
+  }
+  if(name==='journal'&&!$('#matrix').childElementCount)setupJournal();
+  if(name==='spec'&&!$('#spec').childElementCount)setupSpec();
   if(name==='labs'){
     if(!labs){
       labs=Promise.all([import('./core.js'+version),import('./labs.js'+version)]).then(([core,lab])=>lab.start(core,data));
@@ -281,7 +309,11 @@ async function route(){
   }
   $('#orbit').hidden=i!==7;
   view.value=target||'trace';
-  try{engine??=await import('./core.js'+version);if(!source.value)reset();else render();}
+  try{engine??=await import('./core.js'+version);if(pendingDebug){
+      drafts.clear();pinned=null;$('#undo').hidden=true;
+      mode=lang.value=pendingDebug.mode;source.value=pendingDebug.source;values.value=pendingDebug.input;
+      step=pendingDebug.step;pendingDebug=null;render(true);
+    }else if(!source.value)reset();else render();}
   catch{$('#error').textContent='Unable to load the browser compiler. See Source for the local walkthrough.';}
 }
 window.onhashchange=route;route();

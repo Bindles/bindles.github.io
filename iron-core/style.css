@@ -29,3 +29,55 @@ textarea:focus-visible,button:focus-visible,select:focus-visible{outline:3px sol
 .lane pre{font-size:12px;padding:10px}
 @media(min-width:900px){main:has(#demo:not([hidden])){padding-top:20px}main:has(#demo:not([hidden])) h1{font-size:40px;margin:6px 0}main:has(#demo:not([hidden]))>p{margin:6px 0;max-width:none}main:has(#demo:not([hidden])) nav{margin-top:10px}.split article{padding:16px}}
 #labs button{min-height:44px}#labs article{min-width:0}#labs meter{width:100%;height:18px}#labs pre{font-size:14px}#labs details{margin-top:16px}#labs button:disabled{opacity:.56;cursor:default}#labs hr{border:0;border-top:1px solid #dce4df;margin:24px 0}#labs .controls{margin:10px 0}#labs #timing p{margin-bottom:0}#explore div{max-height:260px;overflow:auto}
+
+.flow{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+@media(min-width:981px){
+  main:has(#showcase:not([hidden])) .flow pre,main:has(#showcase:not([hidden])) .flow textarea{height:clamp(235px,28vh,340px)}
+  #showcase .flow .controls{gap:6px}
+  #showcase .flow .controls button{padding:7px 9px}
+}
+@media(min-width:981px) and (max-height:850px){
+  body:has(#showcase:not([hidden])) header{padding-block:8px}
+  main:has(#showcase:not([hidden]))>small{display:none}
+  main:has(#showcase:not([hidden])) h1{font-size:30px}
+  main:has(#showcase:not([hidden])) nav{margin:4px 0 8px}
+  #showcase .flow article,#result-strip{padding:10px}
+  #showcase #tip{margin:6px 0}
+}
+.flow article,#walk{padding:16px;min-width:0}
+.flow-head,#result-strip{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.flow-head{min-height:42px;font-weight:620}
+.flow select{font-size:14px;padding:7px}
+.flow pre,.flow textarea{display:block;height:clamp(240px,33vh,400px);min-height:0;margin:12px 0;font:14px/1.62 Consolas,monospace;tab-size:2;white-space:pre;overflow:auto;padding:12px}
+.flow pre button{display:block;background:none;color:inherit;font:inherit;padding:0;border:none;text-align:left;white-space:pre;min-width:100%;max-width:none;width:max-content;border-radius:3px}
+.flow pre button:is(.current,:hover,:focus-visible){background:#28524e;color:#fff}
+.flow article:nth-child(2) pre{background:#edf5ef;color:#154940}
+.flow article:nth-child(2) pre button:is(.current,:hover,:focus-visible){background:#c2e2d1;color:#17362b}
+#showcase button{font-size:14px}
+#showcase button:disabled{opacity:.5;cursor:default}
+#result-strip{display:grid;grid-template-columns:1fr 1fr 1.35fr auto;padding:16px 20px;background:#143636;border-radius:12px;color:white}
+#result-strip input{display:block;width:100%;padding:7px 10px;margin-top:4px;background:#244847;border:1px solid #58817b;font-family:monospace}
+#result-strip small{color:#9be2c6}
+#result-strip strong{display:block;font-size:clamp(17px,1.4vw,22px);overflow-wrap:anywhere}
+#save-app{background:#aff1cc;color:#10362e;border:none;font-weight:650}
+#proof-note,#tip{max-width:none;color:#365c56;margin:12px 0}
+#problem{background:#ffede3;color:#8b3626;padding:12px;border-radius:10px;margin:12px 0;overflow-wrap:anywhere}
+#problem button{margin-right:12px}
+#moment{margin-right:auto}
+#ticks{display:flex;align-items:flex-end;gap:4px;height:54px;margin:12px 0 6px}
+#ticks button{flex:1;min-width:0;padding:0;height:var(--level);border:none;background:#9ccdc1;border-radius:4px}
+#ticks button.skip{background:#e2a36a}
+#ticks button:is(:hover,.current){background:#14645b}
+#explanation{margin:6px 0 0;max-width:none}
+#how summary{color:#105f56}
+#up{max-width:960px}
+#up article{margin-bottom:16px}
+#up h2{line-height:1.2}
+#up p{max-width:78ch}
+#up code,#how code{overflow-wrap:anywhere}
+main:has(#showcase:not([hidden])){padding-top:20px}
+main:has(#showcase:not([hidden])) h1{font-size:clamp(32px,3vw,48px);margin:8px 0}
+main:has(#showcase:not([hidden]))>p{margin:6px 0;max-width:none}
+main:has(#showcase:not([hidden])) nav{margin-top:10px;gap:16px}
+@media(max-width:980px){.flow{grid-template-columns:repeat(2,minmax(0,1fr))}.flow article:first-child{grid-column:1/-1}.flow pre,.flow textarea{height:245px}#result-strip{grid-template-columns:1fr 1fr}}
+@media(max-width:620px){.flow{display:flex;overflow-x:auto;scroll-snap-type:x mandatory}.flow article{flex:0 0 95%;scroll-snap-align:start}.flow pre,.flow textarea{font-size:13px}#showcase .flow pre button{font-size:13px}#result-strip{padding:12px}#result-strip label,#save-app{grid-column:1/-1}#recipes{gap:5px}#recipes button{font-size:13px;padding:8px}#result-strip strong{font-size:16px}#walk button{min-height:40px}#ticks button{min-height:0}#ticks{gap:2px}}

@@ -1,12 +1,96 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Iron × Codefield · Build journal</title><link rel="stylesheet" href="style.css?v=059ebf901f03"></head>
+<title>Iron × Codefield · Live UP compiler</title><link rel="icon" href="data:,"><link rel="stylesheet" href="style.css?v=33a9d51af97b"></head>
 <body><header><a href="https://github.com/Bindles/bindles#map">← Bindles</a><b>Iron <i>×</i> Codefield</b><a href="https://github.com/Bindles/iron/tree/codex/iron-core/tools/iron-core">Source ↗</a></header>
 <main><small>DEVELOPMENT JOURNAL &nbsp; / &nbsp; 13 DEC 2026</small>
-<h1>One program, many views.</h1>
-<p>Follow a Ruby method from its first line to a running Rust service. Each card documents a bounded acceptance test. See Build notes for measured coverage and remaining limits.</p>
-<nav><a href="#board">Kanban</a><a href="#demo">Try the demo</a><a href="#labs">Practice lab</a><a href="#spec">Full spec</a><a href="#journal">Build notes</a></nav>
+<h1>Write Ruby. Run Rust.</h1>
+<p>Iron builds the program. Codefield shows how it works. Change one line and watch UP carry the edit across languages.</p>
+<nav><a href="#showcase">Live compiler</a><a href="#up">Learn UP</a><a href="#demo">Debugger</a><a href="#board">Kanban</a><a href="#labs">Practice lab</a><a href="#spec">Full spec</a><a href="#journal">Build notes</a></nav>
 <div id="error" role="status"></div>
+<section id="showcase" hidden>
+<div class="controls" id="recipes" aria-label="Examples">
+<button data-case="0">Positive total</button><button data-case="1">Sum everything</button><button data-case="2">Square each value</button><button data-case="3">Check length</button><button data-case="4">Find an overflow</button>
+</div>
+<p id="tip"></p>
+<div class="flow">
+<article><div class="flow-head"><label for="from">01 · Write</label><select id="from"></select></div>
+<textarea id="draft" spellcheck="false" autocomplete="off" aria-label="Editable program"></textarea>
+<div class="controls"><button id="open-input">Open file</button><input id="open-file" type="file" hidden><button id="download-input">Save source</button><button id="restore-edit" disabled>Restore</button></div>
+</article>
+<article><div class="flow-head"><b>02 · Shared form</b><a href="#up">UP guide ↗</a></div>
+<pre id="universal"></pre><div class="controls"><button id="edit-up">Edit UP</button><button id="download-up">Save .up</button></div>
+</article>
+<article><div class="flow-head"><label for="to">03 · Read</label><select id="to"></select></div>
+<pre id="projection"></pre><div class="controls"><button id="edit-target">Edit this view</button><button id="download-target">Save code</button></div></article>
+</div>
+<div id="result-strip">
+<label>Input array<input id="sample" spellcheck="false"></label>
+<div><small>IRON PREVIEW</small><strong id="fast"></strong></div>
+<div><small id="proof-label">RUST CHECK</small><strong id="confirmed" role="status"></strong></div>
+<button id="save-app">Save Rust app ↓</button>
+</div>
+<div id="problem" role="alert" hidden><button id="problem-line">Show source</button><span></span></div>
+<div id="proof-note"></div>
+<article id="walk">
+<div class="controls"><strong id="moment"></strong><button id="prev-event" aria-label="Back one operation">←</button><button id="next-event" aria-label="Forward one operation">→</button><button id="follow">Play</button><button id="save-case">Save test</button><button id="deep-link">Open in debugger →</button></div>
+<div id="ticks" aria-label="Execution steps"></div><p id="explanation"></p>
+</article>
+<details id="how"><summary>How do I run my own Rust app?</summary>
+<p>Save the app as <code>score.rs</code>. In that folder, compile it with Rust and pass the numbers as arguments. The resulting executable runs without Ruby or Node.</p>
+<pre>rustc --edition=2021 -O score.rs
+./score 2 -3 5</pre>
+<p>On Windows use <code>.\score.exe 2 -3 5</code>. For background native checks while typing, run <code>node preview.mjs</code> in Iron’s tools/iron-core directory and open <a href="http://127.0.0.1:8793/#showcase">the local editor</a>.</p>
+<p>Choose <b>Save test</b> to keep the UP program, input, result and up to 512 execution events. Reopen the JSON here, or use <code>node cli.mjs replay score.case.json</code> to check the recorded behavior. Append another source file to compare its result and operation sequence.</p>
+<p>One function, an array of up to 1,024 signed 32-bit integers and one integer result. The 15 language adapters accept the generated grammar. Ruby, Python, JavaScript, TypeScript, Go and Rust also accept selected handwritten forms. <a href="#journal">Read the coverage report →</a></p>
+</details>
+</section>
+
+<section id="up" hidden>
+<article>
+<small>UP 0.2 &nbsp; / &nbsp; QUICK START</small>
+<h2>Keep the algorithm when you change languages</h2>
+<p>UP is an editable common language. A reader turns the supported parts of a program into typed operations. UP gives those operations a readable form that you can save and reopen. A writer turns them into a target language.</p>
+<a href="#showcase">Start with the live example →</a> · <a href="https://github.com/Bindles/iron/tree/codex/iron-core/up">Standalone UP package ↗</a>
+<pre>fn positive_total(nums: [i32]) -> i32
+  let total = 0
+  for n in nums
+    if n > 0
+      set total = total + n
+    end
+  end
+  return total
+end</pre>
+<ol>
+<li>Choose <b>Edit UP</b> in the middle panel. The input [2, −3, 5] gives 7.</li>
+<li>Change <code>n &gt; 0</code> to <code>n &lt; 0</code>. Only −3 passes. Pick Python or Rust on the right and follow the highlighted comparison.</li>
+<li>Choose <b>Play</b> to see when the accumulator changes. Select a generated line to find its source.</li>
+<li>Save the .up file for the algorithm and the original source for comments and formatting. Save the Rust app for a command-line program.</li>
+</ol>
+<p>On a narrow screen, swipe between the three code panels. To explore recursion and shared objects, open <a href="#demo-1">the debugger</a> and choose <b>Trace shared values</b>.</p>
+</article>
+<article><small>STANDALONE LANGUAGE</small><h2>Use UP without the web editor</h2>
+<p>Open the <a href="https://github.com/Bindles/iron/tree/codex/iron-core/up">up directory</a> in the Iron checkout or extract the package below and open its package folder. The interpreter needs Node 22 or newer and no installed packages. The native build also needs Rust.</p>
+<pre>node cli.mjs check examples/positive.up
+node cli.mjs run examples/positive.up '[[2,-3,5]]'
+node cli.mjs build examples/positive.up score.exe
+./score.exe 2 -3 5</pre>
+<p>Both runs return 7. The outer brackets in the interpreter command contain the arguments. The inner array is the first argument. Choose <code>trace</code> instead of <code>run</code> to inspect each step. <a href="up.tgz" download>Download the UP 0.2 package ↓</a></p></article>
+<article><small>LOCAL GUIDE</small><h2>Write Ruby, ship a Rust executable</h2>
+<p>From <a href="https://github.com/Bindles/iron/tree/codex/iron-core/tools/iron-core">tools/iron-core</a>, install dependencies once with <code>npm ci</code>. Use Node 22 or newer and Rust. The local preview runs the native compiler after you pause typing.</p>
+<pre>node preview.mjs</pre>
+<p>To build without the editor, use the included Ruby service or a supported UP file.</p>
+<pre>node cli.mjs translate fixtures/shop/app/services/positive_total.rb up
+node cli.mjs app fixtures/positive.up score.rs
+rustc --edition=2021 -O score.rs
+./score 2 -3 5</pre>
+<p>Use <code>.\score.exe 2 -3 5</code> on Windows. The expected result is 7. The app command refuses to overwrite an existing file.</p>
+<p><a href="https://github.com/Bindles/iron/blob/codex/iron-core/tools/iron-core/UP.md">Language reference ↗</a> · <a href="#journal">Milestone notes →</a></p>
+</article>
+<article><small>WHAT TRAVELS TODAY</small><h2>Which parts are portable?</h2>
+<p>The shared grammar handles one signed integer array, local arithmetic, loops, simple comparisons and a scalar return. UP 0.2 also interprets multiple functions, recursion, strings and collections. Those richer programs stay in the interpreter.</p>
+<p>Three checks answer different questions. Re-parsing checks that a generated view still describes the same operations. A compiled match checks one input. A bounded comparison can cover every array inside a declared range. Try <code>node cli.mjs compare fixtures/positive.up fixtures/shop/app/services/positive_total.rb</code> for 781 arrays.</p></article>
+</section>
+
 <section id="board">
 <div class="filters"><input type="search" placeholder="Search tasks or IDs" aria-label="Find a task"><select aria-label="Workstream"><option value="">Every workstream</option></select><output></output></div>
 <div id="lanes"></div></section>
@@ -76,7 +160,14 @@
 </section>
 
 <section id="spec" hidden></section>
-<section id="journal" hidden><article><small>FIELD NOTE 01</small><h2>The edit that changed seven to four</h2>
+<section id="journal" hidden>
+<article><small>FIELD NOTE 03 &nbsp; / &nbsp; STANDALONE UP</small><h2>A program you can take with you</h2>
+<p>Save the middle panel as a .up file. The <a href="up.tgz" download>standalone UP package</a> runs it without installing a web framework or Ruby. Compile the same file with Rust and the resulting executable runs without Node. <a href="#up">See the commands →</a></p>
+<p>Save test keeps the input and the steps that produced the result. You can use the file to teach a branch, reproduce a bug or check an edit in another language. Matching a few examples does not establish general equivalence.</p></article>
+<article><small>FIELD NOTE 02 &nbsp; / &nbsp; UP 0.2</small><h2>From Ruby to a Rust app in one edit</h2>
+<p>The new <a href="#showcase">live compiler</a> keeps your original program on the left, UP in the middle and your chosen output on the right. Try changing the positive filter to a negative one. The preview changes immediately. When the generated Rust matches one of 45 precompiled variants, the browser runs that exact variant as WebAssembly on the same input.</p>
+<p>The compiled module is 4,433 bytes. Other edits can run through the <a href="#up">local compiler</a>. It waits for a typing pause, reuses the executable for new inputs and discards results for old revisions. The overflow example traces Rust E0080 back to the calculation in your chosen source language.</p>
+<p>For teaching, a missed branch can become a question. For a migration, a failing input can become a regression test. For deployment, the same operations can become a standalone executable or a checked library for a Rails service. <a href="#labs">Try the practice lab →</a></p></article><article><small>FIELD NOTE 01</small><h2>The edit that changed seven to four</h2>
 <p>The input was [2, −3, 5]. Our first Ruby method counted only positive numbers. The interpreter recorded exactly where the negative number was skipped. Drag through the trace to see the value of the accumulator before and after that decision.</p>
 <p>The same operation tree generated a checked Rust function. One version runs inside an Iron controller. Another lives in a reloadable Axum guest. Replacing the filter with a plain sum changed the running guest’s response to 4. A third edit used a dynamic Ruby operation outside the compiler’s contract. Translation stopped. The host continued serving 4. Restoring the original method returned 7 again.</p>
 <h2>Why the distinction matters</h2>
@@ -85,4 +176,4 @@
 <h2>Which languages passed?</h2><p id="coverage"></p><div class="matrix" id="matrix"></div><p id="audit"></p>
 <h2>Warm interpreter checks</h2><p>Local p95 for one parse and 36 executions over 100 batches, with a 10 ms budget per batch.</p><pre id="batches"></pre>
 <a href="#demo">Replay the example →</a> · <a href="https://github.com/Bindles/iron/tree/codex/iron-core/tools/iron-core#two-ways-to-serve-it">Reproduce locally ↗</a></article></section>
-</main><script type="module" src="site.js?v=059ebf901f03"></script></body></html>
+</main><script type="module" src="site.js?v=33a9d51af97b"></script></body></html>
