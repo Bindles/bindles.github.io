@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Iron × Codefield · Live UP compiler</title><link rel="icon" href="data:,"><link rel="stylesheet" href="style.css?v=33a9d51af97b"></head>
-<body><header><a href="https://github.com/Bindles/bindles#map">← Bindles</a><b>Iron <i>×</i> Codefield</b><a href="https://github.com/Bindles/iron/tree/codex/iron-core/tools/iron-core">Source ↗</a></header>
+<title>Iron × Codefield · Live UP compiler</title><link rel="icon" href="data:,"><link rel="stylesheet" href="style.css?v=29547a366daa"></head>
+<body><header><a href="https://github.com/Bindles/bindles#map">← Bindles</a><b>Iron <i>×</i> Codefield</b><a href="https://github.com/Bindles/iron/tree/main/tools/iron-core">Source ↗</a></header>
 <main><small>DEVELOPMENT JOURNAL &nbsp; / &nbsp; 13 DEC 2026</small>
 <h1>Write Ruby. Run Rust.</h1>
 <p>Iron builds the program. Codefield shows how it works. Change one line and watch UP carry the edit across languages.</p>
@@ -50,7 +50,7 @@
 <small>UP 0.2 &nbsp; / &nbsp; QUICK START</small>
 <h2>Keep the algorithm when you change languages</h2>
 <p>UP is an editable common language. A reader turns the supported parts of a program into typed operations. UP gives those operations a readable form that you can save and reopen. A writer turns them into a target language.</p>
-<a href="#showcase">Start with the live example →</a> · <a href="https://github.com/Bindles/iron/tree/codex/iron-core/up">Standalone UP package ↗</a>
+<a href="#showcase">Start with the live example →</a> · <a href="https://github.com/Bindles/iron/tree/main/up">Standalone UP package ↗</a>
 <pre>fn positive_total(nums: [i32]) -> i32
   let total = 0
   for n in nums
@@ -69,14 +69,14 @@ end</pre>
 <p>On a narrow screen, swipe between the three code panels. To explore recursion and shared objects, open <a href="#demo-1">the debugger</a> and choose <b>Trace shared values</b>.</p>
 </article>
 <article><small>STANDALONE LANGUAGE</small><h2>Use UP without the web editor</h2>
-<p>Open the <a href="https://github.com/Bindles/iron/tree/codex/iron-core/up">up directory</a> in the Iron checkout or extract the package below and open its package folder. The interpreter needs Node 22 or newer and no installed packages. The native build also needs Rust.</p>
+<p>Open the <a href="https://github.com/Bindles/iron/tree/main/up">up directory</a> in the Iron checkout or extract the package below and open its package folder. The interpreter needs Node 22 or newer and no installed packages. The native build also needs Rust.</p>
 <pre>node cli.mjs check examples/positive.up
 node cli.mjs run examples/positive.up '[[2,-3,5]]'
 node cli.mjs build examples/positive.up score.exe
 ./score.exe 2 -3 5</pre>
 <p>Both runs return 7. The outer brackets in the interpreter command contain the arguments. The inner array is the first argument. Choose <code>trace</code> instead of <code>run</code> to inspect each step. <a href="up.tgz" download>Download the UP 0.2 package ↓</a></p></article>
 <article><small>LOCAL GUIDE</small><h2>Write Ruby, ship a Rust executable</h2>
-<p>From <a href="https://github.com/Bindles/iron/tree/codex/iron-core/tools/iron-core">tools/iron-core</a>, install dependencies once with <code>npm ci</code>. Use Node 22 or newer and Rust. The local preview runs the native compiler after you pause typing.</p>
+<p>From <a href="https://github.com/Bindles/iron/tree/main/tools/iron-core">tools/iron-core</a>, install dependencies once with <code>npm ci</code>. Use Node 22 or newer and Rust. The local preview runs the native compiler after you pause typing.</p>
 <pre>node preview.mjs</pre>
 <p>To build without the editor, use the included Ruby service or a supported UP file.</p>
 <pre>node cli.mjs translate fixtures/shop/app/services/positive_total.rb up
@@ -84,7 +84,7 @@ node cli.mjs app fixtures/positive.up score.rs
 rustc --edition=2021 -O score.rs
 ./score 2 -3 5</pre>
 <p>Use <code>.\score.exe 2 -3 5</code> on Windows. The expected result is 7. The app command refuses to overwrite an existing file.</p>
-<p><a href="https://github.com/Bindles/iron/blob/codex/iron-core/tools/iron-core/UP.md">Language reference ↗</a> · <a href="#journal">Milestone notes →</a></p>
+<p><a href="https://github.com/Bindles/iron/blob/main/tools/iron-core/UP.md">Language reference ↗</a> · <a href="#journal">Milestone notes →</a></p>
 </article>
 <article><small>WHAT TRAVELS TODAY</small><h2>Which parts are portable?</h2>
 <p>The shared grammar handles one signed integer array, local arithmetic, loops, simple comparisons and a scalar return. UP 0.2 also interprets multiple functions, recursion, strings and collections. Those richer programs stay in the interpreter.</p>
@@ -175,5 +175,5 @@ rustc --edition=2021 -O score.rs
 <h2>Across 100 edits</h2><p id="performance"></p>
 <h2>Which languages passed?</h2><p id="coverage"></p><div class="matrix" id="matrix"></div><p id="audit"></p>
 <h2>Warm interpreter checks</h2><p>Local p95 for one parse and 36 executions over 100 batches, with a 10 ms budget per batch.</p><pre id="batches"></pre>
-<a href="#demo">Replay the example →</a> · <a href="https://github.com/Bindles/iron/tree/codex/iron-core/tools/iron-core#two-ways-to-serve-it">Reproduce locally ↗</a></article></section>
-</main><script type="module" src="site.js?v=33a9d51af97b"></script></body></html>
+<a href="#demo">Replay the example →</a> · <a href="https://github.com/Bindles/iron/tree/main/tools/iron-core#two-ways-to-serve-it">Reproduce locally ↗</a></article></section>
+</main><script type="module" src="site.js?v=29547a366daa"></script></body></html>

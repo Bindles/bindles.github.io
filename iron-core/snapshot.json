@@ -1,7 +1,7 @@
 {
   "cards": [
     {
-      "phase": "1 · Universal algorithms",
+      "phase": "1 · Universal algorithms\r",
       "id": "A01",
       "state": "Verified",
       "title": "Typed IR v1, Ruby Prism adapter, spans, deterministic interpreter",
@@ -14,7 +14,7 @@
       ]
     },
     {
-      "phase": "1 · Universal algorithms",
+      "phase": "1 · Universal algorithms\r",
       "id": "A02",
       "state": "Verified",
       "title": "Pseudocode authoring and round trip",
@@ -27,7 +27,7 @@
       ]
     },
     {
-      "phase": "1 · Universal algorithms",
+      "phase": "1 · Universal algorithms\r",
       "id": "A03",
       "state": "Verified",
       "title": "Rust, Python, Go and Ruby generation",
@@ -40,7 +40,7 @@
       ]
     },
     {
-      "phase": "1 · Universal algorithms",
+      "phase": "1 · Universal algorithms\r",
       "id": "A04",
       "state": "Verified",
       "title": "Python, Rust and Go input parsers, consolidate Codefield JS, C++, C#, Java, Crystal",
@@ -53,7 +53,7 @@
       ]
     },
     {
-      "phase": "1 · Universal algorithms",
+      "phase": "1 · Universal algorithms\r",
       "id": "A05",
       "state": "Verified",
       "title": "Strings, maps, sets, arrays, recursion, functions, multiple arguments",
@@ -66,7 +66,7 @@
       ]
     },
     {
-      "phase": "1 · Universal algorithms",
+      "phase": "1 · Universal algorithms\r",
       "id": "A06",
       "state": "Verified",
       "title": "Differential fuzzing, proof rules, compatibility matrix and performance budgets",
@@ -79,7 +79,7 @@
       ]
     },
     {
-      "phase": "2 · Codefield intelligence",
+      "phase": "2 · Codefield intelligence\r",
       "id": "B01",
       "state": "Verified",
       "title": "Shared editor, source jumps, value history, forward and reverse stepping",
@@ -92,7 +92,7 @@
       ]
     },
     {
-      "phase": "2 · Codefield intelligence",
+      "phase": "2 · Codefield intelligence\r",
       "id": "B02",
       "state": "Verified",
       "title": "Source diagnostics and concise failure display",
@@ -105,7 +105,7 @@
       ]
     },
     {
-      "phase": "2 · Codefield intelligence",
+      "phase": "2 · Codefield intelligence\r",
       "id": "B03",
       "state": "Verified",
       "title": "Universal Method Explorer, before/after, lazy or mutating flags, costs and equivalents",
@@ -118,7 +118,7 @@
       ]
     },
     {
-      "phase": "2 · Codefield intelligence",
+      "phase": "2 · Codefield intelligence\r",
       "id": "B04",
       "state": "Verified",
       "title": "Beginner, developer and raw diagnostics, ownership analysis, suggested fix previews",
@@ -131,7 +131,7 @@
       ]
     },
     {
-      "phase": "2 · Codefield intelligence",
+      "phase": "2 · Codefield intelligence\r",
       "id": "B05",
       "state": "Verified",
       "title": "Branch, object, allocation, recursion and alias graphs, forked replay",
@@ -144,7 +144,7 @@
       ]
     },
     {
-      "phase": "2 · Codefield intelligence",
+      "phase": "2 · Codefield intelligence\r",
       "id": "B06",
       "state": "Verified",
       "title": "LeetCode approach detection, hints, milestones and mastery across languages",
@@ -157,7 +157,7 @@
       ]
     },
     {
-      "phase": "3 · Native Ruby",
+      "phase": "3 · Native Ruby\r",
       "id": "C01",
       "state": "Verified",
       "title": "Ahead-of-time Rust compilation and live comparison",
@@ -170,7 +170,7 @@
       ]
     },
     {
-      "phase": "3 · Native Ruby",
+      "phase": "3 · Native Ruby\r",
       "id": "C02",
       "state": "Verified",
       "title": "Portable, native and compatible profiles with boundary manifests",
@@ -183,7 +183,7 @@
       ]
     },
     {
-      "phase": "3 · Native Ruby",
+      "phase": "3 · Native Ruby\r",
       "id": "C03",
       "state": "Verified",
       "title": "Gradual types, specialization and runtime helpers",
@@ -196,7 +196,7 @@
       ]
     },
     {
-      "phase": "3 · Native Ruby",
+      "phase": "3 · Native Ruby\r",
       "id": "C04",
       "state": "Verified",
       "title": "Native source maps, incremental builds and benchmark reports",
@@ -209,7 +209,7 @@
       ]
     },
     {
-      "phase": "4 · Iron web framework",
+      "phase": "4 · Iron web framework\r",
       "id": "D01",
       "state": "Verified",
       "title": "Compile Ruby logic behind an actual Iron route",
@@ -222,7 +222,7 @@
       ]
     },
     {
-      "phase": "4 · Iron web framework",
+      "phase": "4 · Iron web framework\r",
       "id": "D02",
       "state": "Verified",
       "title": "Ruby DSL for routes, controllers, filters and middleware",
@@ -235,7 +235,7 @@
       ]
     },
     {
-      "phase": "4 · Iron web framework",
+      "phase": "4 · Iron web framework\r",
       "id": "D03",
       "state": "Verified",
       "title": "ORM, associations, schema, validations, callbacks and migrations",
@@ -248,7 +248,7 @@
       ]
     },
     {
-      "phase": "4 · Iron web framework",
+      "phase": "4 · Iron web framework\r",
       "id": "D04",
       "state": "Verified",
       "title": "Templates, auth, sessions, CSRF, background jobs, WebSockets, API docs",
@@ -261,7 +261,7 @@
       ]
     },
     {
-      "phase": "4 · Iron web framework",
+      "phase": "4 · Iron web framework\r",
       "id": "D05",
       "state": "Verified",
       "title": "Development reload and native deployment",
@@ -274,7 +274,7 @@
       ]
     },
     {
-      "phase": "5 · Rails compatibility",
+      "phase": "5 · Rails compatibility\r",
       "id": "E01",
       "state": "Verified",
       "title": "Read-only Rails importer and migration report",
@@ -287,7 +287,7 @@
       ]
     },
     {
-      "phase": "5 · Rails compatibility",
+      "phase": "5 · Rails compatibility\r",
       "id": "E02",
       "state": "Verified",
       "title": "Rack handoff and isolated Ruby worker lifecycle",
@@ -300,7 +300,7 @@
       ]
     },
     {
-      "phase": "5 · Rails compatibility",
+      "phase": "5 · Rails compatibility\r",
       "id": "E03",
       "state": "Verified",
       "title": "Generate native extensions and compatibility wrappers",
@@ -313,7 +313,7 @@
       ]
     },
     {
-      "phase": "5 · Rails compatibility",
+      "phase": "5 · Rails compatibility\r",
       "id": "E04",
       "state": "Verified",
       "title": "Shadow comparison, migration dashboard and rollback",
@@ -326,7 +326,7 @@
       ]
     },
     {
-      "phase": "5 · Rails compatibility",
+      "phase": "5 · Rails compatibility\r",
       "id": "E05",
       "state": "Verified",
       "title": "Dependency, view, callback and autoload compatibility",
@@ -339,7 +339,7 @@
       ]
     },
     {
-      "phase": "6 · Language-independent creation",
+      "phase": "6 · Language-independent creation\r",
       "id": "F01",
       "state": "Verified",
       "title": "Selectable target views and mapped source without losing drafts",
@@ -352,7 +352,7 @@
       ]
     },
     {
-      "phase": "6 · Language-independent creation",
+      "phase": "6 · Language-independent creation\r",
       "id": "F02",
       "state": "Verified",
       "title": "Bidirectional editing and language switching mid-solution",
@@ -365,7 +365,7 @@
       ]
     },
     {
-      "phase": "6 · Language-independent creation",
+      "phase": "6 · Language-independent creation\r",
       "id": "F03",
       "state": "Verified",
       "title": "Block, touch and deterministic voice editing",
@@ -378,7 +378,7 @@
       ]
     },
     {
-      "phase": "6 · Language-independent creation",
+      "phase": "6 · Language-independent creation\r",
       "id": "F04",
       "state": "Verified",
       "title": "Universal package manifest, library wrappers, binaries, gems, Python, JS, HTTP, WASM and mobile exports",
@@ -391,7 +391,7 @@
       ]
     },
     {
-      "phase": "6 · Language-independent creation",
+      "phase": "6 · Language-independent creation\r",
       "id": "F05",
       "state": "Verified",
       "title": "Profile-guided optimization and recommendation UI",
@@ -404,7 +404,7 @@
       ]
     },
     {
-      "phase": "6 · Language-independent creation",
+      "phase": "6 · Language-independent creation\r",
       "id": "F06",
       "state": "Verified",
       "title": "Collaborative editing across languages and optional AI suggestions",
@@ -417,7 +417,7 @@
       ]
     },
     {
-      "phase": "7 · Execution and projects",
+      "phase": "7 · Execution and projects\r",
       "id": "G01",
       "state": "Verified",
       "title": "Lossless Ruby source decomposition",
@@ -430,7 +430,7 @@
       ]
     },
     {
-      "phase": "7 · Execution and projects",
+      "phase": "7 · Execution and projects\r",
       "id": "G02",
       "state": "Verified",
       "title": "Separate Codefield Scene Lab",
@@ -443,7 +443,7 @@
       ]
     },
     {
-      "phase": "7 · Execution and projects",
+      "phase": "7 · Execution and projects\r",
       "id": "G03",
       "state": "Verified",
       "title": "Stage Ruby changes through Iron hot reload",
@@ -456,7 +456,7 @@
       ]
     },
     {
-      "phase": "7 · Execution and projects",
+      "phase": "7 · Execution and projects\r",
       "id": "G04",
       "state": "Verified",
       "title": "Local project impact map and source-linked tasks",
@@ -469,7 +469,7 @@
       ]
     },
     {
-      "phase": "7 · Execution and projects",
+      "phase": "7 · Execution and projects\r",
       "id": "G05",
       "state": "Verified",
       "title": "Desktop-first workspace clarity",
@@ -482,7 +482,7 @@
       ]
     },
     {
-      "phase": "7 · Execution and projects",
+      "phase": "7 · Execution and projects\r",
       "id": "G06",
       "state": "Verified",
       "title": "Connect editor saves to the live guest with opt-in",
@@ -495,7 +495,7 @@
       ]
     },
     {
-      "phase": "7 · Execution and projects",
+      "phase": "7 · Execution and projects\r",
       "id": "G07",
       "state": "Verified",
       "title": "Durable project workspaces and collaboration",
@@ -508,7 +508,7 @@
       ]
     },
     {
-      "phase": "7 · Execution and projects",
+      "phase": "7 · Execution and projects\r",
       "id": "G08",
       "state": "Verified",
       "title": "Whole-system architecture view",
@@ -521,7 +521,7 @@
       ]
     },
     {
-      "phase": "7 · Execution and projects",
+      "phase": "7 · Execution and projects\r",
       "id": "G09",
       "state": "Verified",
       "title": "Simulation and production replay",
@@ -534,7 +534,7 @@
       ]
     },
     {
-      "phase": "7 · Execution and projects",
+      "phase": "7 · Execution and projects\r",
       "id": "G10",
       "state": "Verified",
       "title": "Runtime-aware team planning",
@@ -547,7 +547,7 @@
       ]
     },
     {
-      "phase": "7 · Execution and projects",
+      "phase": "7 · Execution and projects\r",
       "id": "G11",
       "state": "Verified",
       "title": "Public proof gallery and live status board",
@@ -560,7 +560,7 @@
       ]
     },
     {
-      "phase": "7 · Execution and projects",
+      "phase": "7 · Execution and projects\r",
       "id": "G12",
       "state": "Verified",
       "title": "Incremental generation performance",
@@ -573,7 +573,7 @@
       ]
     },
     {
-      "phase": "8 · Long-range research",
+      "phase": "8 · Long-range research\r",
       "id": "H01",
       "state": "Verified",
       "title": "Publish per-language coverage by construct",
@@ -586,7 +586,7 @@
       ]
     },
     {
-      "phase": "8 · Long-range research",
+      "phase": "8 · Long-range research\r",
       "id": "H02",
       "state": "Verified",
       "title": "Fifteen language input and output adapters",
@@ -599,7 +599,7 @@
       ]
     },
     {
-      "phase": "8 · Long-range research",
+      "phase": "8 · Long-range research\r",
       "id": "H03",
       "state": "Verified",
       "title": "Reversible project decomposition",
@@ -612,7 +612,7 @@
       ]
     },
     {
-      "phase": "8 · Long-range research",
+      "phase": "8 · Long-range research\r",
       "id": "H04",
       "state": "Verified",
       "title": "Structural editing across languages",
@@ -625,7 +625,7 @@
       ]
     },
     {
-      "phase": "8 · Long-range research",
+      "phase": "8 · Long-range research\r",
       "id": "H05",
       "state": "Verified",
       "title": "Equivalence certificates",
@@ -638,7 +638,7 @@
       ]
     },
     {
-      "phase": "8 · Long-range research",
+      "phase": "8 · Long-range research\r",
       "id": "H06",
       "state": "Verified",
       "title": "Runtime semantics and heap identities",
@@ -651,7 +651,7 @@
       ]
     },
     {
-      "phase": "8 · Long-range research",
+      "phase": "8 · Long-range research\r",
       "id": "H07",
       "state": "Verified",
       "title": "Ownership and lifetime explanations",
@@ -664,7 +664,7 @@
       ]
     },
     {
-      "phase": "8 · Long-range research",
+      "phase": "8 · Long-range research\r",
       "id": "H08",
       "state": "Verified",
       "title": "Concurrent execution contracts",
@@ -677,7 +677,7 @@
       ]
     },
     {
-      "phase": "8 · Long-range research",
+      "phase": "8 · Long-range research\r",
       "id": "H09",
       "state": "Verified",
       "title": "Cross-language package system",
@@ -690,7 +690,7 @@
       ]
     },
     {
-      "phase": "8 · Long-range research",
+      "phase": "8 · Long-range research\r",
       "id": "H10",
       "state": "Verified",
       "title": "Dynamic compatibility islands",
@@ -703,7 +703,7 @@
       ]
     },
     {
-      "phase": "8 · Long-range research",
+      "phase": "8 · Long-range research\r",
       "id": "H11",
       "state": "Verified",
       "title": "Rails application graduation",
@@ -716,7 +716,7 @@
       ]
     },
     {
-      "phase": "8 · Long-range research",
+      "phase": "8 · Long-range research\r",
       "id": "H12",
       "state": "Verified",
       "title": "Cross-language debugger",
@@ -729,7 +729,7 @@
       ]
     },
     {
-      "phase": "8 · Long-range research",
+      "phase": "8 · Long-range research\r",
       "id": "H13",
       "state": "Verified",
       "title": "Explain a performance regression visually",
@@ -742,7 +742,7 @@
       ]
     },
     {
-      "phase": "8 · Long-range research",
+      "phase": "8 · Long-range research\r",
       "id": "H14",
       "state": "Verified",
       "title": "Generate lessons from execution",
@@ -755,7 +755,7 @@
       ]
     },
     {
-      "phase": "8 · Long-range research",
+      "phase": "8 · Long-range research\r",
       "id": "H15",
       "state": "Verified",
       "title": "Offline mobile and voice authoring",
@@ -768,7 +768,7 @@
       ]
     },
     {
-      "phase": "8 · Long-range research",
+      "phase": "8 · Long-range research\r",
       "id": "H16",
       "state": "Verified",
       "title": "Reproducible release chain",
@@ -781,7 +781,7 @@
       ]
     },
     {
-      "phase": "8 · Long-range research",
+      "phase": "8 · Long-range research\r",
       "id": "H17",
       "state": "Verified",
       "title": "Shared visual and textual project editing",
@@ -794,7 +794,7 @@
       ]
     },
     {
-      "phase": "8 · Long-range research",
+      "phase": "8 · Long-range research\r",
       "id": "H18",
       "state": "Verified",
       "title": "Universal portability audit",
@@ -807,7 +807,7 @@
       ]
     },
     {
-      "phase": "9 · UP Lang",
+      "phase": "9 · UP Lang\r",
       "id": "U01",
       "state": "Verified",
       "title": "UP typed authoring, CLI, shared lowering and checked Rust",
@@ -820,7 +820,7 @@
       ]
     },
     {
-      "phase": "9 · UP Lang",
+      "phase": "9 · UP Lang\r",
       "id": "U02",
       "state": "Verified",
       "title": "UP browser editor, hot reload and project integration",
@@ -833,7 +833,7 @@
       ]
     },
     {
-      "phase": "9 · UP Lang",
+      "phase": "9 · UP Lang\r",
       "id": "U03",
       "state": "Verified",
       "title": "Standalone grammar and portable standard library",
@@ -846,7 +846,7 @@
       ]
     },
     {
-      "phase": "9 · UP Lang",
+      "phase": "9 · UP Lang\r",
       "id": "U04",
       "state": "Verified",
       "title": "Module boundaries, packages, tests and formatter",
@@ -859,7 +859,7 @@
       ]
     },
     {
-      "phase": "9 · UP Lang",
+      "phase": "9 · UP Lang\r",
       "id": "U05",
       "state": "Verified",
       "title": "Ownership, effects and native debugging",
@@ -1202,9 +1202,9 @@
       }
     ]
   },
-  "graph": "fn count(xs: [i32], n: i32) -> i32\n  if n == 0\n    return 0\n  end\n  return at(xs, n - 1) + count(xs, n - 1)\nend\n\nfn main(xs: [i32], key: str) -> i32\n  let shared = xs\n  let changed = push(shared, chars(key))\n  let bag = map()\n  let fields = record()\n  let cycle = put(fields, key, fields)\n  let entries = put(bag, key, shared)\n  let distinct = add(add(set(), key), key)\n  let absent = get(bag, \"missing\")\n  if same(get(bag, key), xs)\n    if same(get(fields, key), fields)\n      if absent == nil\n        return count(xs, length(xs)) + length(distinct)\n      end\n    end\n  end\n  return 0\nend\r\n",
-  "spec": "# Iron Core · one program, many views\n\n[Work board](BOARD.md) · [Iron doctrine](../../DOCTRINE.md) · [Rails porting ledger](../../PORTING.md) · [Framework manual](https://ironrails-vision-rhkd1q.freebuff.site/docs/readme)\n\n## Why\n\nA learner should be able to change languages midway through an algorithm and keep the reasoning, test cases and source intact. A Rails team should be able to move one expensive service into Iron while retaining a working deployment. Both need precise program semantics, readable diagnostics and a safe way back.\n\n## Boundaries\n\n* Iron Core owns source adapters, semantic analysis, versioned IR, interpretation, tracing, diagnostics, native generation and equivalence checks. Keep the authoring tool outside the web request path.\n* Codefield owns editing, previews, accessible controls, learning, progression and collaboration. Each view consumes the same revision. Cancel or discard stale observations. Work offline without AI. Preserve original text and comments even when regenerating a view.\n* Iron already owns application configuration, controllers, models, views, authentication, routing and the Tokio server. Generate small adapters against these APIs. Keep compiler dependencies out of deployed services. Track compatibility against the porting ledger and conformance fixtures.\n* Rails inventory is read-only. Never boot a project for discovery. Dynamic constructs stay with the source runtime unless a supported translation is established. No silent approximation, guessed fallback, or unrequested execution.\n\n## Contract\n\nA compilation unit has a language and version, original source, source spans, symbol identities, input/output contracts, typed expressions, structured control flow, effects and stable operation IDs. Each generated view maps target spans to source operations. Replay records operation, iteration, state and outcome. Preserve order, mutation, aliasing, exception paths and evaluation count when adding new constructs. Pin source and target runtime versions in release evidence.\n\nPortable admits only the intersection of specified operations. Native emits standalone code and rejects unsupported behavior. Compatible may keep a unit in Ruby with an explicit explanation and boundary contract. Outcomes are native, compatible, restricted or unsupported. Unsupported syntax and invalid inputs fail closed. A test match applies only to tested inputs. A proof claim requires a proof or exhaustive bounded domain. Never interpret a speedup as correctness evidence.\n\n## First release experiment\n\nOne Ruby method, one integer array argument, scalar arithmetic, sequential iteration, comparisons, conditional updates and a final integer result. Inputs and intermediate values are checked. Use Prism for parsing, a small interpreter for replay, deterministic pseudocode for editing, and separate target emitters. Use the same method as a Rails service fixture, a compiled Iron endpoint and an editable Codefield example. Compare original Ruby, IR and compiled results. When a source feature has ambiguous semantics, reject it at its source span. No Ruby eval or arbitrary Rust input on the web route.\n\n## Quality gates\n\n1. Each operation needs a positive example, rejection cases and an independent reference outcome. Cover empty inputs, boundaries, negative division, non-ASCII spans, mutation, errors and effects as applicable. Retain minimized counterexamples.\n2. Maintain provenance when moving between views. A generated-code error is a compiler issue unless reliably mapped back. Present short, developer and raw views with confidence and previewable fixes.\n3. Keep interactive previews bounded and local. Measure cold start, edit-to-preview latency, memory and execution separately. Compile on request, outside Tokio workers. Limit source, time, output and concurrent builds. Do not run untrusted projects.\n4. Require opt-in before side effects or code execution outside the portable language. Redact secrets in inventories, use explicit data contracts at runtime boundaries, test rollback before deployment, and isolate dynamic workers.\n5. Ship each phase independently with docs, fixtures and a reproducible acceptance command. The long-term matrix includes Linux, macOS, Windows, browser, mobile and WebAssembly. A feature is available only for tested combinations.\n\n## Platform target\n\nFor 15 languages, separate pairwise translators would require 210 directed paths. A common IR needs 15 readers and 15 writers, plus runtime policies, library mappings, source preservation and evidence for every supported pair. The tested matrix includes Ruby, pseudocode as a separate authoring surface, and 14 additional languages including Python, Rust, Go, JavaScript, TypeScript, C, C++, C#, Java, Elixir, Crystal, Kotlin, Swift and Lua. Version 1 accepts a closed grammar for each emitted language. Handwritten Ruby, Python, UP and pseudocode have additional source support. A recognized file extension alone provides no coverage guarantee.\n\n## What complete means\n\nTrack independent denominators for source bytes round-tripped, syntax nodes understood, effects modeled, operations emitted, observed paths tested and domains proven. Record unknowns and skipped files. A stored fragment has no implied semantics. For arbitrary programs no general procedure can decide equivalence in every case. Pursue 100% inside versioned, explicitly bounded domains and retain the original runtime elsewhere.\n\n## User journeys\n\n1. A learner edits an algorithm, predicts the next branch, replays state, compares source and target, then practices the same concept in another language. Progress belongs to operations and evidence.\n2. A developer imports a local project. The editor distinguishes static relationships from observed calls. A file edit surfaces dependent tests, a review task, a reversible patch and a replay. Dynamic dispatch stays unresolved until observed.\n3. A Rails maintainer inventories a service, extracts one candidate, compares recorded inputs on both paths and stages a verified guest. The running host keeps the previous generation on rejection. Production cutover requires isolated effects, measured latency and rollback.\n4. A team shares one program across source, graph, voice and scene views. Every edit identifies affected operations and a base revision. Conflicts require explicit resolution. A change is complete when the relevant tests and documentation match the shipped artifact.\n\n## Release gates\n\nThe Markdown board is canonical. Each verified card needs a reproducible command or demonstration. The public board is a generated snapshot. Promote only observed behavior and label examples, simulated results, static guesses, local-only features and production support separately. Keep the original Board independent. A public site must never receive private project source or compile arbitrary native programs.\n\n## Verified scope · 13 December 2026\n\nThe shared test corpus covers integer array iteration, integer addition and multiplication, a skipped branch, comparison, length, sum, scalar reads and writes, and a final scalar return. Inputs include empty arrays, negatives, repeated values and seeded mixed cases. Four methods × 36 vectors each. Unsupported constructs and invalid inputs are checked separately. Subtraction and the remaining comparison operators are implemented but do not have the same cross-target corpus coverage.\n\nRuby 4.0 WebAssembly with Prism 2.3.0 · Source input, fragment reconstruction for the Rails fixture, execution and emitted Ruby checked against 144 cases. The 781-case finite check compares IR results against UP on one pair of programs.\n\nUP 0.2 · Standalone parsing, typed authoring, lowering, interpretation and regeneration on the four methods. One finite-domain comparison with Ruby IR. Original comments are not reconstructed from regenerated source.\n\nPseudocode 1 · Input and output. Reparsed and interpreted on 144 cases. No lossless reconstruction or proof.\n\n## Translation matrix\n\nThe 15 adapters share Iron’s single-array integer contract. For every directed pair, each of four fixtures was emitted in the source language, parsed, emitted as pseudocode, parsed again, translated to target text and parsed for execution by Iron. All 210 pairs passed on 36 vectors per method, giving 30,240 comparisons. The build notes show the denominators. Blank cells are never counted as successes.\n\nRuby 4.0 WASM, Rust 1.97.1, Python 3.14.7, Go 1.27.4, JavaScript and TypeScript on Node 26.13.0, GCC and G++ 16.2.0, and C# on .NET 10 with SDK 11.0.101 each ran 144 cases. TypeScript execution strips types. This does not check its static type system. Integer inputs and intermediates must stay in range. Rust and the IR check integer arithmetic.\n\nJava, Crystal, Kotlin, Swift, Elixir and Lua passed the source and IR checks. Execution on those six runtimes is unverified. The C function takes an explicit count. All callers must satisfy the input contract. The generated entry point is solve or Solve, independent of the authoring name.\n\nJavaScript, TypeScript, Go and Rust also support a narrow handwritten loop grammar with one statement per line. The adapters accept the exact generated structure, including helpers, identifiers, two-space indentation and declaration forms. An additional Python reader accepts a single function with consistent space indentation, integer assignments, a for loop, comparisons, sum, len and a final return. Its positive-total fixture agreed with UP on 781 bounded inputs. Iron refuses unsupported syntax and ambiguous draft merges.\n\n## Project and runtime boundaries\n\nSource review files are local and opt-in. They contain task and edited file contents. A merge refuses ambiguous moves, ambiguous line anchors and overlapping edits. Project bundles preserve regular files, including binary assets and generated source, within explicit size limits. File permissions, empty directories, links, and Git history are outside this byte comparison.\n\nCompatible mode identifies the Ruby boundary without launching it. An explicit trusted fixture test exercises a GET-only Rack-style interface in isolated Ruby WebAssembly workers. Cookies, exceptions, timeouts, concurrency, cyclic references, dispatch and lazy evaluation were tested there. The importer never executes a Rails application. The dedicated integration harness boots two bundled Rails apps. It checks the native calculation, per-route rollback, real SQL and cache events, callbacks, views and rejected overflows. Other Rails projects and database adapters remain unverified.\n\nThe Ruby route fixture binds the existing TotalController and its registered filters. Its generated read-only routes and API description are distinct from the framework’s existing blog, database, queue and WebSocket tests. A standalone Windows release served the compiled endpoint in a fresh directory.\n\n## Performance evidence\n\nAcross 100 fresh debug host processes using cached Cargo artifacts, first matching HTTP response took 188 ms at p50 and 204 ms at p95. Across 100 distinct warm edits, staging took 251 and 266 ms and end-to-end took 1,135 and 1,200 ms. Four readers saw zero incorrect replies in 9,411 probes. The host’s sampled peak working set was 12,693,504 bytes. One writer only.\n\nThe native test mapped rustc E0599 to Ruby line 5. Fresh native sessions with incremental compilation enabled took 179.53 ms at the median for the first build and 255.08 ms for subsequent changed builds. Reusing the executable on a comment-only edit took 12.92 ms including input and process costs. These results describe this Windows machine and the small test fixture.\r\n",
-  "source": "def positive_total(nums)\n  total = 0\n  nums.each do |n|\n    if n > 0\n      total += n\n    end\n  end\n  total\nend\n",
+  "graph": "fn count(xs: [i32], n: i32) -> i32\r\n  if n == 0\r\n    return 0\r\n  end\r\n  return at(xs, n - 1) + count(xs, n - 1)\r\nend\r\n\r\nfn main(xs: [i32], key: str) -> i32\r\n  let shared = xs\r\n  let changed = push(shared, chars(key))\r\n  let bag = map()\r\n  let fields = record()\r\n  let cycle = put(fields, key, fields)\r\n  let entries = put(bag, key, shared)\r\n  let distinct = add(add(set(), key), key)\r\n  let absent = get(bag, \"missing\")\r\n  if same(get(bag, key), xs)\r\n    if same(get(fields, key), fields)\r\n      if absent == nil\r\n        return count(xs, length(xs)) + length(distinct)\r\n      end\r\n    end\r\n  end\r\n  return 0\r\nend\r\n",
+  "spec": "# Iron Core · one program, many views\r\n\r\n[Work board](BOARD.md) · [Iron doctrine](../../DOCTRINE.md) · [Rails porting ledger](../../PORTING.md) · [Framework manual](https://ironrails-vision-rhkd1q.freebuff.site/docs/readme)\r\n\r\n## Why\r\n\r\nA learner should be able to change languages midway through an algorithm and keep the reasoning, test cases and source intact. A Rails team should be able to move one expensive service into Iron while retaining a working deployment. Both need precise program semantics, readable diagnostics and a safe way back.\r\n\r\n## Boundaries\r\n\r\n* Iron Core owns source adapters, semantic analysis, versioned IR, interpretation, tracing, diagnostics, native generation and equivalence checks. Keep the authoring tool outside the web request path.\r\n* Codefield owns editing, previews, accessible controls, learning, progression and collaboration. Each view consumes the same revision. Cancel or discard stale observations. Work offline without AI. Preserve original text and comments even when regenerating a view.\r\n* Iron already owns application configuration, controllers, models, views, authentication, routing and the Tokio server. Generate small adapters against these APIs. Keep compiler dependencies out of deployed services. Track compatibility against the porting ledger and conformance fixtures.\r\n* Rails inventory is read-only. Never boot a project for discovery. Dynamic constructs stay with the source runtime unless a supported translation is established. No silent approximation, guessed fallback, or unrequested execution.\r\n\r\n## Contract\r\n\r\nA compilation unit has a language and version, original source, source spans, symbol identities, input/output contracts, typed expressions, structured control flow, effects and stable operation IDs. Each generated view maps target spans to source operations. Replay records operation, iteration, state and outcome. Preserve order, mutation, aliasing, exception paths and evaluation count when adding new constructs. Pin source and target runtime versions in release evidence.\r\n\r\nPortable admits only the intersection of specified operations. Native emits standalone code and rejects unsupported behavior. Compatible may keep a unit in Ruby with an explicit explanation and boundary contract. Outcomes are native, compatible, restricted or unsupported. Unsupported syntax and invalid inputs fail closed. A test match applies only to tested inputs. A proof claim requires a proof or exhaustive bounded domain. Never interpret a speedup as correctness evidence.\r\n\r\n## First release experiment\r\n\r\nOne Ruby method, one integer array argument, scalar arithmetic, sequential iteration, comparisons, conditional updates and a final integer result. Inputs and intermediate values are checked. Use Prism for parsing, a small interpreter for replay, deterministic pseudocode for editing, and separate target emitters. Use the same method as a Rails service fixture, a compiled Iron endpoint and an editable Codefield example. Compare original Ruby, IR and compiled results. When a source feature has ambiguous semantics, reject it at its source span. No Ruby eval or arbitrary Rust input on the web route.\r\n\r\n## Quality gates\r\n\r\n1. Each operation needs a positive example, rejection cases and an independent reference outcome. Cover empty inputs, boundaries, negative division, non-ASCII spans, mutation, errors and effects as applicable. Retain minimized counterexamples.\r\n2. Maintain provenance when moving between views. A generated-code error is a compiler issue unless reliably mapped back. Present short, developer and raw views with confidence and previewable fixes.\r\n3. Keep interactive previews bounded and local. Measure cold start, edit-to-preview latency, memory and execution separately. Compile on request, outside Tokio workers. Limit source, time, output and concurrent builds. Do not run untrusted projects.\r\n4. Require opt-in before side effects or code execution outside the portable language. Redact secrets in inventories, use explicit data contracts at runtime boundaries, test rollback before deployment, and isolate dynamic workers.\r\n5. Ship each phase independently with docs, fixtures and a reproducible acceptance command. The long-term matrix includes Linux, macOS, Windows, browser, mobile and WebAssembly. A feature is available only for tested combinations.\r\n\r\n## Platform target\r\n\r\nFor 15 languages, separate pairwise translators would require 210 directed paths. A common IR needs 15 readers and 15 writers, plus runtime policies, library mappings, source preservation and evidence for every supported pair. The tested matrix includes Ruby, pseudocode as a separate authoring surface, and 14 additional languages including Python, Rust, Go, JavaScript, TypeScript, C, C++, C#, Java, Elixir, Crystal, Kotlin, Swift and Lua. Version 1 accepts a closed grammar for each emitted language. Handwritten Ruby, Python, UP and pseudocode have additional source support. A recognized file extension alone provides no coverage guarantee.\r\n\r\n## What complete means\r\n\r\nTrack independent denominators for source bytes round-tripped, syntax nodes understood, effects modeled, operations emitted, observed paths tested and domains proven. Record unknowns and skipped files. A stored fragment has no implied semantics. For arbitrary programs no general procedure can decide equivalence in every case. Pursue 100% inside versioned, explicitly bounded domains and retain the original runtime elsewhere.\r\n\r\n## User journeys\r\n\r\n1. A learner edits an algorithm, predicts the next branch, replays state, compares source and target, then practices the same concept in another language. Progress belongs to operations and evidence.\r\n2. A developer imports a local project. The editor distinguishes static relationships from observed calls. A file edit surfaces dependent tests, a review task, a reversible patch and a replay. Dynamic dispatch stays unresolved until observed.\r\n3. A Rails maintainer inventories a service, extracts one candidate, compares recorded inputs on both paths and stages a verified guest. The running host keeps the previous generation on rejection. Production cutover requires isolated effects, measured latency and rollback.\r\n4. A team shares one program across source, graph, voice and scene views. Every edit identifies affected operations and a base revision. Conflicts require explicit resolution. A change is complete when the relevant tests and documentation match the shipped artifact.\r\n\r\n## Release gates\r\n\r\nThe Markdown board is canonical. Each verified card needs a reproducible command or demonstration. The public board is a generated snapshot. Promote only observed behavior and label examples, simulated results, static guesses, local-only features and production support separately. Keep the original Board independent. A public site must never receive private project source or compile arbitrary native programs.\r\n\r\n## Verified scope · 13 December 2026\r\n\r\nThe shared test corpus covers integer array iteration, integer addition and multiplication, a skipped branch, comparison, length, sum, scalar reads and writes, and a final scalar return. Inputs include empty arrays, negatives, repeated values and seeded mixed cases. Four methods × 36 vectors each. Unsupported constructs and invalid inputs are checked separately. Subtraction and the remaining comparison operators are implemented but do not have the same cross-target corpus coverage.\r\n\r\nRuby 4.0 WebAssembly with Prism 2.3.0 · Source input, fragment reconstruction for the Rails fixture, execution and emitted Ruby checked against 144 cases. The 781-case finite check compares IR results against UP on one pair of programs.\r\n\r\nUP 0.2 · Standalone parsing, typed authoring, lowering, interpretation and regeneration on the four methods. One finite-domain comparison with Ruby IR. Original comments are not reconstructed from regenerated source.\r\n\r\nPseudocode 1 · Input and output. Reparsed and interpreted on 144 cases. No lossless reconstruction or proof.\r\n\r\n## Translation matrix\r\n\r\nThe 15 adapters share Iron’s single-array integer contract. For every directed pair, each of four fixtures was emitted in the source language, parsed, emitted as pseudocode, parsed again, translated to target text and parsed for execution by Iron. All 210 pairs passed on 36 vectors per method, giving 30,240 comparisons. The build notes show the denominators. Blank cells are never counted as successes.\r\n\r\nRuby 4.0 WASM, Rust 1.97.1, Python 3.14.7, Go 1.27.4, JavaScript and TypeScript on Node 26.13.0, GCC and G++ 16.2.0, and C# on .NET 10 with SDK 11.0.101 each ran 144 cases. TypeScript execution strips types. This does not check its static type system. Integer inputs and intermediates must stay in range. Rust and the IR check integer arithmetic.\r\n\r\nJava, Crystal, Kotlin, Swift, Elixir and Lua passed the source and IR checks. Execution on those six runtimes is unverified. The C function takes an explicit count. All callers must satisfy the input contract. The generated entry point is solve or Solve, independent of the authoring name.\r\n\r\nJavaScript, TypeScript, Go and Rust also support a narrow handwritten loop grammar with one statement per line. The adapters accept the exact generated structure, including helpers, identifiers, two-space indentation and declaration forms. An additional Python reader accepts a single function with consistent space indentation, integer assignments, a for loop, comparisons, sum, len and a final return. Its positive-total fixture agreed with UP on 781 bounded inputs. Iron refuses unsupported syntax and ambiguous draft merges.\r\n\r\n## Project and runtime boundaries\r\n\r\nSource review files are local and opt-in. They contain task and edited file contents. A merge refuses ambiguous moves, ambiguous line anchors and overlapping edits. Project bundles preserve regular files, including binary assets and generated source, within explicit size limits. File permissions, empty directories, links, and Git history are outside this byte comparison.\r\n\r\nCompatible mode identifies the Ruby boundary without launching it. An explicit trusted fixture test exercises a GET-only Rack-style interface in isolated Ruby WebAssembly workers. Cookies, exceptions, timeouts, concurrency, cyclic references, dispatch and lazy evaluation were tested there. The importer never executes a Rails application. The dedicated integration harness boots two bundled Rails apps. It checks the native calculation, per-route rollback, real SQL and cache events, callbacks, views and rejected overflows. Other Rails projects and database adapters remain unverified.\r\n\r\nThe Ruby route fixture binds the existing TotalController and its registered filters. Its generated read-only routes and API description are distinct from the framework’s existing blog, database, queue and WebSocket tests. A standalone Windows release served the compiled endpoint in a fresh directory.\r\n\r\n## Performance evidence\r\n\r\nAcross 100 fresh debug host processes using cached Cargo artifacts, first matching HTTP response took 188 ms at p50 and 204 ms at p95. Across 100 distinct warm edits, staging took 251 and 266 ms and end-to-end took 1,135 and 1,200 ms. Four readers saw zero incorrect replies in 9,411 probes. The host’s sampled peak working set was 12,693,504 bytes. One writer only.\r\n\r\nThe native test mapped rustc E0599 to Ruby line 5. Fresh native sessions with incremental compilation enabled took 179.53 ms at the median for the first build and 255.08 ms for subsequent changed builds. Reusing the executable on a comment-only edit took 12.92 ms including input and process costs. These results describe this Windows machine and the small test fixture.\r\n",
+  "source": "def positive_total(nums)\r\n  total = 0\r\n  nums.each do |n|\r\n    if n > 0\r\n      total += n\r\n    end\r\n  end\r\n  total\r\nend\r\n",
   "matrix": {
     "domain": "Iron canonical array subset v1, source to plan or UP to target, reparsed IR execution only",
     "fixtures": [
@@ -2127,7 +2127,7 @@
       204
     ]
   },
-  "net": "def net(nums)\n  nums.sum\nend\n",
+  "net": "def net(nums)\r\n  nums.sum\r\nend\r\n",
   "scan": {
     "files": [
       {

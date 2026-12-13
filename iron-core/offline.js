@@ -1,5 +1,5 @@
-const key='iron-practice-33a9d51af97b';
-const assets=['./index.html',...['style.css','site.js','programs.json','programs.wasm','showcase.js','core.js','labs.js','snapshot.json','prism.wasm'].map(x=>'./'+x+'?v=33a9d51af97b')];
+const key='iron-practice-29547a366daa';
+const assets=['./index.html',...['style.css','site.js','programs.json','programs.wasm','showcase.js','core.js','labs.js','snapshot.json','prism.wasm'].map(x=>'./'+x+'?v=29547a366daa')];
 self.addEventListener('install',e=>e.waitUntil((async()=>{
   const cache=await caches.open(key);
   await cache.addAll(assets.map(path=>new Request(new URL(path,self.registration.scope),{cache:'reload'})));
