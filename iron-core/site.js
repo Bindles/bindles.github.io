@@ -1,6 +1,7 @@
 const $=q=>document.querySelector(q);
 const make=(tag,text)=>{const el=document.createElement(tag);el.textContent=text;return el;};
-const data=await (await fetch('snapshot.json')).json();
+const version=new URL(import.meta.url).search;
+const data=await (await fetch('snapshot.json'+version)).json();
 const {cards}=data;
 const phases=$('.filters select'),search=$('.filters input');
 for(const s of new Set(cards.map(c=>c.phase)))phases.add(new Option(s,s));
@@ -97,7 +98,7 @@ async function route(){
   }
   $('#orbit').hidden=i!==7;
   view.value=target||'trace';
-  try{engine??=await import('./core.js');if(!source.value)reset();else render();}
+  try{engine??=await import('./core.js'+version);if(!source.value)reset();else render();}
   catch{$('#error').textContent='Unable to load the browser compiler. See Source for the local walkthrough.';}
 }
 window.onhashchange=route;route();
