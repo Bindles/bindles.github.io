@@ -13,6 +13,17 @@
 <section id="demo" hidden>
 <div class="guide"></div>
 <article id="story"></article>
+<article id="orbit" hidden>
+<div class="controls"><label>Radius multiplier <input type="range" min="1" max="12" value="6" id="factor"></label><strong id="radius"></strong></div>
+<svg viewBox="0 0 620 230" role="img" aria-label="Orbit radius driven by the method result">
+<defs><radialGradient id="sky"><stop stop-color="#2b3854"/><stop offset="1" stop-color="#111827"/></radialGradient></defs>
+<rect width="620" height="230" rx="12" fill="url(#sky)"/>
+<g transform="translate(310 115)" stroke="#b8cde54a" fill="none">
+<path d="M-240 0H240 M0 -95V95" stroke-dasharray="3 5"/><circle r="30"/><circle r="60"/><circle r="90"/>
+<circle fill="#f7c682" r="7"/><circle id="ring" r="42" stroke="#89efd0" stroke-width="2"/>
+<g id="sat"><circle id="dot" cx="42" r="7" fill="#85efd8"/></g></g>
+<text x="20" y="32" fill="#c2daeb" font-family="monospace" id="orbit-label"></text></svg>
+</article>
 <div class="split"><article><div class="controls"><select id="lang" aria-label="Source language"><option value="ruby">Ruby</option><option value="pseudo">Pseudocode</option></select><button id="reset">Reset</button><button id="net">Try net sum</button></div>
 <textarea spellcheck="false" aria-label="Edit source"></textarea><label>Integer input <input id="values" value="[2,-3,5]"></label></article>
 <article><div class="controls"><select id="target" aria-label="Result view"><option value="trace">Trace</option><option value="rust">Rust</option><option value="pseudo">Pseudocode</option><option value="python">Python</option><option value="go">Go</option><option value="ruby">Ruby</option><option value="ir">Iron IR</option></select><strong id="result"></strong></div>

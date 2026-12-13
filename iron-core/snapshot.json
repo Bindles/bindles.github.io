@@ -339,7 +339,7 @@
     {
       "phase": "7 · Execution and projects",
       "id": "G11",
-      "state": "Active",
+      "state": "Verified",
       "title": "Public proof gallery and live status board",
       "needs": "A03,G03",
       "test": "Browse every phase and acceptance test. Run a demo and reproduce the evidence from source"
