@@ -9,14 +9,18 @@ function board(){
   const list=cards.filter(c=>(!phases.value||c.phase===phases.value)&&Object.values(c).join(' ').toLowerCase().includes(search.value.toLowerCase()));
   $('output').textContent=list.filter(c=>c.state==='Verified').length+' verified / '+list.length+' cards';
   const lanes=$('#lanes');lanes.replaceChildren();
-  for(const [state,color] of Object.entries({Next:'#56617a',Ready:'#276bb2',Active:'#a24d13',Verified:'#067357'})){
-    const lane=make('div',''),group=list.filter(c=>c.state===state);
+  const complete=cards.every(c=>c.state==='Verified');
+  const groups=complete?[...new Set(list.map(c=>c.phase))].map(name=>[name,'#067357']):
+    Object.entries({Next:'#56617a',Ready:'#276bb2',Active:'#a24d13',Verified:'#067357'});
+  if(!list.length){lanes.append(make('p','No matching cards. Try another ID or workstream.'));return;}
+  for(const [state,color] of groups){
+    const lane=make('div',''),group=list.filter(c=>(complete?c.phase:c.state)===state);
     lane.className='lane';lane.style.setProperty('--c',color);
     lane.append(make('h3',state+'  ·  '+group.length));
     for(const c of group){
       const d=make('details',''),title=make('summary','');
-      title.append(make('small',c.id+'  /  '+c.phase.split(' · ')[1]),c.title);
-      const a=make('a','Related demo →');a.href='#demo-'+(c.id==='G02'?7:c.id.startsWith('U')?0:Math.min(6,c.id.charCodeAt(0)-65));
+      title.append(make('small',c.id+'  /  '+(complete?c.state:c.phase.split(' · ')[1])),c.title);
+      const a=make('a','Related demo →');a.href=['B06','E03','E04','E05','F03','F05','F06','G08','G09','G10','H08','H11','H13','H14','H15','H17'].includes(c.id)?'#labs':'#demo-'+(c.id==='G02'?7:c.id.startsWith('U')?0:Math.min(6,c.id.charCodeAt(0)-65));
       d.append(title);
       if(c.blocked.length)d.append(make('p','Waiting on '+c.blocked.join(', ')));
       else if(c.needs!=='—')d.append(make('p','Prerequisites verified · '+c.needs));
@@ -55,6 +59,9 @@ const labels={ruby:'Ruby',python:'Python',rust:'Rust',go:'Go',javascript:'JavaSc
 const runtime=new Set(['ruby','rust','python','go','javascript','typescript','c','cpp','csharp']);
 const matrix=data.matrix;
 const {warm,cold}=data;
+const {reduction,metrics}=data.verification;
+$('#audit').textContent='Seed '+reduction.seed+' produced a disagreement between two different programs. The smallest retained input was ['+reduction.values+'], returning '+reduction.results.join(' and ')+'. No translation differences were observed on this corpus. Java, Kotlin, Swift, Lua, Elixir and Crystal still lack runtime results. The richer UP collection grammar runs in the interpreter only.';
+$('#batches').textContent=metrics.map(m=>m.method+'   '+m.p95Ms+' ms').join('\n');
 $('#performance').textContent=warm.clients+' readers made '+warm.requests.toLocaleString('en-US')+' requests with '+warm.bad+' invalid replies. The median edit took '+warm.totalMs[0]+' ms and p95 took '+warm.totalMs[1]+' ms. The host’s sampled working set peaked at '+(warm.serverWorkingSetBytes.peak/1048576).toFixed(1)+' MiB. Across '+cold.completed+' fresh processes with cached Cargo artifacts, the first correct HTTP response took '+cold.hostMs[0]+' ms at the median and '+cold.hostMs[1]+' ms at p95.';
 $('#coverage').textContent=matrix.passed+' of '+matrix.pairs+' directed pairs passed '+matrix.checks.toLocaleString('en-US')+' interpreter checks after translation through pseudocode. Each pair used four programs and 36 inputs. Runtime checks compare generated code to the original Ruby on the same inputs.';
 for(const [name,row] of Object.entries(matrix.rows)){
@@ -83,7 +90,8 @@ $('#level').onchange=explain;
 $('#jump').onclick=()=>locate(error.line);
 $('#preview').onclick=()=>{
   const next=engine.previewFix(source.value,error);
-  $('#reason').textContent='Line '+error.line+'\n− '+source.value.split('\n')[error.line-1]+'\n+ '+next.split('\n')[error.line-1];
+  const line=error.code==='BORROW'?error.origin:error.line;
+  $('#reason').textContent='Line '+line+'\n− '+source.value.split('\n')[line-1]+'\n+ '+next.split('\n')[line-1];
   $('#apply').hidden=false;
 };
 $('#apply').onclick=()=>{
@@ -97,14 +105,29 @@ $('#copy').onclick=async()=>{
 };
 function explore(i){
   const event=run.trace[i],box=$('#explore');
-  const previous=run.trace[i-1]?.locals[event.name];
+  const prior=event.stack?run.trace.findLast((row,j)=>j<i&&row.stack.at(-1).frame===event.stack.at(-1).frame):run.trace[i-1];
+  const previous=prior?.locals[event.name];
   const local=event.op==='set'||event.op==='each';
   const title=local?event.name+'   '+(previous??'unassigned')+' → '+event.value:
     event.op==='if'?(event.value?'Branch taken':'Branch skipped'):'Return '+event.value;
   box.querySelector('h3').textContent='L'+event.line+'   ·   '+title;
   const node=operations.get(event.id);
+  if(event.heap){
+    const prev=run.trace[i-1]?.heap||[];
+    const changes=event.heap.filter((obj,j)=>JSON.stringify(obj)!==JSON.stringify(prev[j]));
+    box.querySelector('p').textContent=event.stack.map(f=>f.name+' #'+f.frame).join(' → ')+' · Eager · '+(changes.length?'Heap changed':'No heap change');
+    const grid=box.querySelector('div');grid.replaceChildren();
+    for(const obj of event.heap){
+      const aliases=Object.entries(event.locals).filter(([,value])=>value===obj.id).map(([key])=>key);
+      const old=prev.find(item=>item.id===obj.id);
+      const fields=JSON.stringify(obj.fields);
+      const before=changes.includes(obj)?(old?JSON.stringify(old.fields):'allocated')+' → ':'';
+      grid.append(make('strong',obj.id+' '+obj.type),make('code',aliases.join(' = ')+'  '+before+fields));
+    }
+    return;
+  }
   const scans=JSON.stringify(node?.test||node?.value||{}).includes('"op":"sum"');
-  const cost=event.op==='each'?'O(n) iterations':scans?'O(n) array scan':'O(1) per evaluation';
+  const cost=event.op==='each'?'O(n) iterations':scans?'O(n) first scan, then O(1) in Iron':'O(1) per evaluation';
   box.querySelector('p').textContent=cost+' · Eager · '+(local?'Updates a local':'Reads only')+' · Input unchanged';
   const grid=box.querySelector('div');grid.replaceChildren();
   for(const [target,lines] of equivalents){
@@ -116,6 +139,10 @@ const operations=new Map(),equivalents=new Map();
 function indexViews(){
   operations.clear();equivalents.clear();
   function visit(nodes){for(const n of nodes){operations.set(n.id,n);if(n.body)visit(n.body);}}
+  if(ir.version===2){
+    for(const fn of ir.functions)visit(fn.body);
+    return;
+  }
   visit(ir.body);
   for(const target of ['ruby','python','rust']){
     const out=engine.emit(ir,target),rows=out.code.split('\n'),lines=new Map();
@@ -126,7 +153,7 @@ function indexViews(){
 function show(i,replay=false){
   if(!run)return;
   step=Math.max(0,Math.min(i,run.trace.length-1));
-  if(replay)view.value='trace';
+  if(replay||ir.version===2&&view.value!=='ir')view.value='trace';
   const event=run.trace[step];
   explore(step);
   for(const b of $('#bars').children){
@@ -158,7 +185,7 @@ function show(i,replay=false){
   }
   if(alternate){
     const other=alternate.trace[step];
-    const describe=e=>e?'L'+e.line+' '+e.op+' → '+e.value:'End of trace';
+    const describe=e=>e?'L'+e.line+' '+e.op+' → '+e.value+(e.heap?'  '+JSON.stringify(e.heap.map(o=>[o.id,o.fields])):''):'End of trace';
     $('#fork').textContent='Step '+(step+1)+'\nA   '+describe(event)+'   · result '+run.result+'\nB   '+describe(other)+'   · result '+alternate.result;
   }
 }
@@ -174,7 +201,7 @@ $('#compare').onclick=()=>{
   $('#fork').hidden=false;
   try{
     alternate=engine.execute(ir,JSON.parse($('#other').value));
-    const i=run.trace.findIndex((e,j)=>e.id!==alternate.trace[j]?.id||e.value!==alternate.trace[j]?.value);
+    const i=run.trace.findIndex((e,j)=>e.id!==alternate.trace[j]?.id||e.value!==alternate.trace[j]?.value||e.heap&&JSON.stringify(e.heap)!==JSON.stringify(alternate.trace[j]?.heap));
     show(i<0?step:i,true);
   }catch(e){alternate=null;$('#fork').textContent=e.detail?.message||'Enter a JSON integer array.';}
 };
@@ -186,12 +213,14 @@ function render(keep=false){
   error=null;alternate=null;$('#fork').hidden=true;
   try{
     ir=engine.compile(source.value,mode);run=engine.execute(ir,JSON.parse(values.value));orbit();indexViews();
-    $('#result').textContent='Interpreted → '+run.result;
+    $('#result').textContent='Interpreted → '+(run.result!==null&&typeof run.result==='object'?run.trace.at(-1)?.value:run.result);
     const stride=Math.ceil(run.trace.length/48)||1;
-    const max=Math.max(1,...run.trace.map(e=>Math.abs(e.value)));
+    const magnitude=e=>typeof e.value==='number'?Math.abs(e.value):e.stack?.length||0;
+    const max=Math.max(1,...run.trace.map(magnitude));
+    for(const opt of view.options)opt.disabled=ir.version===2&&!['ir','trace'].includes(opt.value);
     for(let i=0;i<run.trace.length;i+=stride){
       const e=run.trace[i],b=make('button','');
-      b.style.setProperty('--h',(18+80*Math.abs(e.value)/max)+'%');
+      b.style.setProperty('--h',(18+80*magnitude(e)/max)+'%');
       b.title='Step '+(i+1)+' · L'+e.line+' → '+e.value;b.ariaLabel=b.title;b.dataset.i=i;b.dataset.end=i+stride;
       if(e.value===false)b.className='skip';
       b.onmouseenter=b.onfocus=()=>explore(i);
@@ -211,7 +240,7 @@ function render(keep=false){
 }
 function reset(net=false){
   drafts.clear();pinned=null;$('#undo').hidden=true;
-  lang.value=mode='ruby';source.value=net?data.net:data.source;values.value='[2,-3,5]';render();
+  lang.value=mode='ruby';source.value=net?data.net:data.source;values.value='[2,-3,5]';$('#other').value='[2,3,5]';render();
 }
 lang.onchange=()=>{
   if(!ir){lang.value=mode;return;}
@@ -224,12 +253,24 @@ lang.onchange=()=>{
 source.oninput=()=>{$('#undo').hidden=true;render();};
 values.oninput=()=>render();
 view.onchange=()=>show(step);
+$('#graph').onclick=()=>{
+  drafts.clear();pinned=null;$('#undo').hidden=true;lang.value=mode='up';view.value='trace';
+  source.value=data.graph;values.value='[[2,-3,5],"café🌏"]';$('#other').value='[[2,3,5],"café🌏"]';render();
+};
 $('#reset').onclick=()=>reset();$('#net').onclick=()=>reset(true);
 stories.forEach(([label],i)=>{const b=make('button',(i+1)+' · '+label);b.onclick=()=>location.hash='demo-'+i;$('.guide').append(b);});
+let labs;
 async function route(){
-  const [,name,num]=location.hash.match(/^#(board|demo|spec|journal)(?:-([0-7]))?$/)||['','board',0];
+  const [,name,num]=location.hash.match(/^#(board|demo|spec|journal|labs)(?:-([0-7]))?$/)||['','board',0];
   for(const s of document.querySelectorAll('main>section'))s.hidden=s.id!==name;
   for(const a of document.querySelectorAll('nav a'))a.classList.toggle('active',a.hash==='#'+name);
+  if(name==='labs'){
+    if(!labs){
+      labs=Promise.all([import('./core.js'+version),import('./labs.js'+version)]).then(([core,lab])=>lab.start(core,data));
+      await labs;
+    }
+    return;
+  }
   if(name!=='demo')return;
   const i=Number(num||0),[,title,body,target,cmd]=stories[i];
   [...$('.guide').children].forEach((b,j)=>b.classList.toggle('active',j===i));

@@ -28,3 +28,4 @@ textarea:focus-visible,button:focus-visible,select:focus-visible{outline:3px sol
 #story pre{margin-bottom:0}
 .lane pre{font-size:12px;padding:10px}
 @media(min-width:900px){main:has(#demo:not([hidden])){padding-top:20px}main:has(#demo:not([hidden])) h1{font-size:40px;margin:6px 0}main:has(#demo:not([hidden]))>p{margin:6px 0;max-width:none}main:has(#demo:not([hidden])) nav{margin-top:10px}.split article{padding:16px}}
+#labs button{min-height:44px}#labs article{min-width:0}#labs meter{width:100%;height:18px}#labs pre{font-size:14px}#labs details{margin-top:16px}#labs button:disabled{opacity:.56;cursor:default}#labs hr{border:0;border-top:1px solid #dce4df;margin:24px 0}#labs .controls{margin:10px 0}#labs #timing p{margin-bottom:0}#explore div{max-height:260px;overflow:auto}

@@ -1,11 +1,11 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Iron × Codefield · Build journal</title><link rel="stylesheet" href="style.css?v=5276b20bf26a"></head>
+<title>Iron × Codefield · Build journal</title><link rel="stylesheet" href="style.css?v=059ebf901f03"></head>
 <body><header><a href="https://github.com/Bindles/bindles#map">← Bindles</a><b>Iron <i>×</i> Codefield</b><a href="https://github.com/Bindles/iron/tree/codex/iron-core/tools/iron-core">Source ↗</a></header>
 <main><small>DEVELOPMENT JOURNAL &nbsp; / &nbsp; 13 DEC 2026</small>
 <h1>One program, many views.</h1>
-<p>Follow a Ruby method from its first line to a running Rust service. Explore the working prototype and the open questions.</p>
-<nav><a href="#board">Kanban</a><a href="#demo">Try the demo</a><a href="#spec">Full spec</a><a href="#journal">Build notes</a></nav>
+<p>Follow a Ruby method from its first line to a running Rust service. Each card documents a bounded acceptance test. See Build notes for measured coverage and remaining limits.</p>
+<nav><a href="#board">Kanban</a><a href="#demo">Try the demo</a><a href="#labs">Practice lab</a><a href="#spec">Full spec</a><a href="#journal">Build notes</a></nav>
 <div id="error" role="status"></div>
 <section id="board">
 <div class="filters"><input type="search" placeholder="Search tasks or IDs" aria-label="Find a task"><select aria-label="Workstream"><option value="">Every workstream</option></select><output></output></div>
@@ -24,9 +24,9 @@
 <g id="sat"><circle id="dot" cx="42" r="7" fill="#85efd8"/></g></g>
 <text x="20" y="32" fill="#c2daeb" font-family="monospace" id="orbit-label"></text></svg>
 </article>
-<div class="split"><article><div class="controls"><select id="lang" aria-label="Source language"><option value="ruby">Ruby</option><option value="up">UP Lang</option><option value="pseudo">Pseudocode</option></select><button id="reset">Reset</button><button id="net">Try net sum</button></div>
+<div class="split"><article><div class="controls"><select id="lang" aria-label="Source language"><option value="ruby">Ruby</option><option value="up">UP Lang</option><option value="pseudo">Pseudocode</option></select><button id="reset">Reset</button><button id="net">Try net sum</button><button id="graph">Trace shared values</button></div>
 <textarea spellcheck="false" aria-label="Edit source"></textarea>
-<div class="controls"><label>Integer input <input id="values" value="[2,-3,5]"></label><button id="copy">Copy source</button><button id="undo" hidden>Undo fix</button></div>
+<div class="controls"><label>JSON input <input id="values" value="[2,-3,5]"></label><button id="copy">Copy source</button><button id="undo" hidden>Undo fix</button></div>
 <section id="explore" aria-label="Operation explorer"><small>OPERATION EXPLORER</small><h3></h3><p></p><div></div></section>
 <div id="diagnostic" hidden><div class="controls"><select id="level" aria-label="Explanation"><option value="beginner">Beginner</option><option value="developer">Developer</option><option value="raw">Raw</option></select>
 <button id="jump">Go to line</button><button id="preview">Preview fix</button><button id="apply" hidden>Apply fix</button></div><pre id="reason"></pre></div></article>
@@ -35,6 +35,46 @@
 <pre id="code"></pre><div class="controls"><label>Compare input <input id="other" value="[2,3,5]"></label><button id="compare">Fork replay</button></div><pre id="fork" hidden></pre></article></div>
 <p id="scope">Runs locally in the browser. Editable language views accept the generated integer-array subset. The trace comes from Iron’s interpreter. Native checks run separately.</p>
 </section>
+<section id="labs" hidden>
+<div class="controls"><button id="save-local">Save for offline use</button><span role="status" id="offline"></span></div>
+<div class="split">
+<article><small>01 &nbsp; / &nbsp; BLOCK EDITOR</small><h2>Build a score</h2>
+<p>Start with [2, −3, 5]. Filter the values, square each match and add up the results. Try “filter, square and sum”.</p>
+<div class="controls" id="blocks"><button>Filter positive</button><button>Filter negative</button><button>Square</button><button>Sum</button><button>Undo</button></div>
+<div class="controls"><input id="words" aria-label="Local command" placeholder="Type a command"><button id="apply-words">Run</button><button id="listen">Speak locally</button></div>
+<p id="voice" role="status"></p><strong id="score"></strong><pre id="block-code"></pre>
+<details><summary>Review a peer edit or suggestion</summary>
+<p>Share this revision in Ruby or Python. The other editor can change the comparison or the square block. Keep the base line intact. Paste their revision here to review both edits.</p>
+<div class="controls"><select id="peer-lang" aria-label="Share language"><option value="python">Python</option><option value="ruby">Ruby</option></select><button id="share">Prepare revision</button></div>
+<textarea id="peer" aria-label="Peer revision" spellcheck="false"></textarea>
+<div class="controls"><button id="review">Review changes</button><button id="keep" hidden>Keep mine</button><button id="take" hidden>Use theirs</button><button id="accept" disabled>Confirm edit</button></div>
+<pre id="review-log" role="status"></pre></details>
+</article>
+<article><small>02 &nbsp; / &nbsp; TWO SUM</small><h2>Can an item pair with itself?</h2>
+<p id="challenge"></p><div class="controls"><button id="yes">Returns [0, 0]</button><button id="no">Returns no pair</button></div>
+<p id="why" role="status"></p>
+<div class="controls"><select id="approach" aria-label="Two Sum approach"><option value="pairs">Compare pairs</option><option value="index">Hash lookup</option></select>
+<select id="lesson-lang" aria-label="Lesson language"><option value="ruby">Ruby</option><option value="python">Python</option></select>
+<button id="grade">Test approach</button></div>
+<pre id="lesson-code"></pre><p id="hint"></p><strong id="mastery"></strong><pre id="grades" hidden></pre>
+</article>
+<article><small>03 &nbsp; / &nbsp; PERFORMANCE</small><h2>Where did the work change?</h2>
+<p>Pin a local run of each Two Sum method. The timing uses 640 unique numbers with no match. Four additional cases check the suggested change.</p>
+<div class="controls"><button id="pin-index">Pin lookup</button><button id="pin-pairs">Pin pairs</button></div>
+<div id="timing"></div><p id="advice"></p>
+<div class="controls"><button id="optimize" disabled>Apply recommendation</button><button id="revert" disabled>Revert</button></div>
+<hr><h3>Interleaved writes</h3><p>Each task reads the counter on line 1 and writes its increment on line 2. A cancellation stops a pending write.</p>
+<div class="controls"><button id="race">Interleave</button><button id="serial">Serialize</button><button id="cancel">Cancel B</button></div><pre id="schedule"></pre>
+</article>
+<article><small>04 &nbsp; / &nbsp; RAILS</small><h2>Follow a recorded request</h2>
+<p id="versions"></p><div class="controls" id="captures"></div>
+<div class="controls" id="spans"></div><pre id="span"></pre>
+<p id="replayed" role="status"></p>
+<div class="controls"><button id="attach">Attach failing test</button><button id="repair" disabled>Verify positive total</button></div><pre id="card" hidden></pre>
+<details><summary>Route migration audit</summary><pre id="ledger"></pre></details>
+</article></div>
+</section>
+
 <section id="spec" hidden></section>
 <section id="journal" hidden><article><small>FIELD NOTE 01</small><h2>The edit that changed seven to four</h2>
 <p>The input was [2, −3, 5]. Our first Ruby method counted only positive numbers. The interpreter recorded exactly where the negative number was skipped. Drag through the trace to see the value of the accumulator before and after that decision.</p>
@@ -42,6 +82,7 @@
 <h2>Why the distinction matters</h2>
 <p>In the small Rails fixture, four files survived reconstruction. One service was eligible for translation. The scanner reported zero verified migrations. Those numbers answer different questions. Keeping them separate lets us raise the target without hiding untested behavior.</p>
 <h2>Across 100 edits</h2><p id="performance"></p>
-<h2>Which languages passed?</h2><p id="coverage"></p><div class="matrix" id="matrix"></div>
+<h2>Which languages passed?</h2><p id="coverage"></p><div class="matrix" id="matrix"></div><p id="audit"></p>
+<h2>Warm interpreter checks</h2><p>Local p95 for one parse and 36 executions over 100 batches, with a 10 ms budget per batch.</p><pre id="batches"></pre>
 <a href="#demo">Replay the example →</a> · <a href="https://github.com/Bindles/iron/tree/codex/iron-core/tools/iron-core#two-ways-to-serve-it">Reproduce locally ↗</a></article></section>
-</main><script type="module" src="site.js?v=5276b20bf26a"></script></body></html>
+</main><script type="module" src="site.js?v=059ebf901f03"></script></body></html>
