@@ -299,7 +299,7 @@
     {
       "phase": "7 · Execution and projects",
       "id": "G06",
-      "state": "Ready",
+      "state": "Verified",
       "title": "Connect editor saves to the live guest with opt-in",
       "needs": "G03",
       "test": "Show staged, serving and rolled-back hashes. Reject a stale edit after a newer one"
