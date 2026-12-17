@@ -18,6 +18,7 @@ Then open <http://localhost:8000/>.
 - `knuth-eye.html` — knuth-eye project page
 - `railui.html` — railui project page
 - `railui-1-0.html` — railui 1.0 launch note and hot-reload story
+- `bufferx.html` — Bufferx launch note and product overview
 - `img/` — images used by the pages, including `img/railui-*.png` screenshots
 - `index copy*.html`, `index-bk-*.html`, `index-cp-*.html` — older page snapshots kept for reference
 

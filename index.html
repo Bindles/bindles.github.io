@@ -52,6 +52,7 @@
 
                 <a href="./iron-core/" class="hover:text-gray-300">Iron × Codefield</a>
                 <a href="railui.html" class="hover:text-gray-300">railui</a>
+                <a href="bufferx.html" class="hover:text-gray-300">Bufferx</a>
                 <a href="./skills/" class="hover:text-gray-300">Skills</a>
                 <a href="#leetcode" class="hover:text-gray-300">Leetcode</a>                               
                 <a href="#products" class="hover:text-gray-300">Projects</a>
@@ -504,6 +505,13 @@
 // JavaScript for Projects Section
 const projects = [
     {
+        name: 'Bufferx',
+        img: 'img/bufferx.svg',
+        desc: 'A local-first control room for Freebuff work across your own accounts and PCs: Home first, Drive lanes across paired PCs, Network, Work, Recap and Fleet. Official apps only, every session human-started.',
+        url: 'bufferx.html',
+        code_url: ''
+    },
+    {
         name: 'railui',
         img: 'img/railui-runtime.png',
         desc: 'A Rails-like native desktop framework for internal CRUD apps: Rust and GPUI, local SQLite, freeform Studio screens, Rust actions, and content-hash live screen reload.',
@@ -574,15 +582,16 @@ projects.forEach(project => {
     projectUrl.textContent = 'View Project';
     projectUrl.classList.add('text-blue-500', 'hover:text-blue-700', 'font-semibold');
     projectUrl.target = '_blank';  // Opens in new tab
-
-    const projectCodeUrl = document.createElement('a');
-    projectCodeUrl.href = project.code_url;
-    projectCodeUrl.textContent = 'View Code';
-    projectCodeUrl.classList.add('text-blue-500', 'hover:text-blue-700', 'font-semibold');
-    projectUrl.target = '_blank';  // Opens in new tab
-
     projectLinks.appendChild(projectUrl);
-    projectLinks.appendChild(projectCodeUrl);
+
+    if (project.code_url) {
+        const projectCodeUrl = document.createElement('a');
+        projectCodeUrl.href = project.code_url;
+        projectCodeUrl.textContent = 'View Code';
+        projectCodeUrl.classList.add('text-blue-500', 'hover:text-blue-700', 'font-semibold');
+        projectCodeUrl.target = '_blank';
+        projectLinks.appendChild(projectCodeUrl);
+    }
 
     projectCard.appendChild(projectImg);
     projectCard.appendChild(projectName);

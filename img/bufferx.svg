@@ -1,0 +1,59 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 450" role="img" aria-label="Bufferx Home screen: big Start my accounts button and account lanes">
+<defs>
+<linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+<stop offset="0" stop-color="#101828"/>
+<stop offset="1" stop-color="#1c2540"/>
+</linearGradient>
+<linearGradient id="go" x1="0" y1="0" x2="1" y2="0">
+<stop offset="0" stop-color="#7aa2f7"/>
+<stop offset="1" stop-color="#61e0b1"/>
+</linearGradient>
+</defs>
+<rect width="800" height="450" fill="url(#bg)"/>
+<circle cx="130" cy="40" r="180" fill="#7aa2f7" opacity="0.10"/>
+<circle cx="700" cy="390" r="200" fill="#3ecf8e" opacity="0.08"/>
+<rect x="36" y="34" width="728" height="382" rx="22" fill="#0d1322" stroke="#2a3654" stroke-width="1.5"/>
+<rect x="58" y="54" width="34" height="34" rx="10" fill="url(#go)"/>
+<text x="75" y="77" font-family="Segoe UI, Arial, sans-serif" font-size="16" font-weight="800" fill="#07101a" text-anchor="middle">Bx</text>
+<text x="104" y="78" font-family="Segoe UI, Arial, sans-serif" font-size="20" font-weight="800" fill="#f0f3fb">Bufferx</text>
+<text x="744" y="76" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="700" fill="#8ee9c3" text-anchor="end">Home · simple start</text>
+<rect x="58" y="106" width="166" height="36" rx="10" fill="url(#go)"/>
+<text x="141" y="129" font-family="Segoe UI, Arial, sans-serif" font-size="13" font-weight="800" fill="#061019" text-anchor="middle">Start my accounts</text>
+<rect x="236" y="106" width="88" height="36" rx="10" fill="#182033" stroke="#33415e"/>
+<text x="280" y="129" font-family="Segoe UI, Arial, sans-serif" font-size="12" font-weight="700" fill="#b7c2da" text-anchor="middle">Stop all</text>
+<rect x="336" y="106" width="112" height="36" rx="10" fill="#182033" stroke="#33415e"/>
+<text x="392" y="129" font-family="Segoe UI, Arial, sans-serif" font-size="12" font-weight="700" fill="#b7c2da" text-anchor="middle">+ Add account</text>
+<rect x="460" y="106" width="184" height="36" rx="10" fill="#182033" stroke="#33415e"/>
+<text x="552" y="129" font-family="Segoe UI, Arial, sans-serif" font-size="12" font-weight="700" fill="#b7c2da" text-anchor="middle">Connect another PC</text>
+<rect x="58" y="158" width="682" height="42" rx="11" fill="#262017" stroke="#5c4a2b"/>
+<circle cx="80" cy="179" r="5" fill="#e0af68"/>
+<text x="96" y="184" font-family="Segoe UI, Arial, sans-serif" font-size="12" font-weight="800" fill="#e0af68">NEEDS YOU</text>
+<text x="204" y="184" font-family="Segoe UI, Arial, sans-serif" font-size="12" fill="#f0dcb8">One account is not signed in</text>
+<rect x="58" y="216" width="330" height="176" rx="15" fill="#111a2c" stroke="#2f5f4f"/>
+<circle cx="84" cy="244" r="6" fill="#3ecf8e"/>
+<text x="100" y="249" font-family="Segoe UI, Arial, sans-serif" font-size="12" font-weight="750" fill="#9beac6">Running</text>
+<rect x="80" y="266" width="34" height="34" rx="10" fill="#2f6f9e"/>
+<text x="97" y="289" font-family="Segoe UI, Arial, sans-serif" font-size="12" font-weight="800" fill="#061019" text-anchor="middle">AL</text>
+<text x="126" y="280" font-family="Segoe UI, Arial, sans-serif" font-size="14" font-weight="750" fill="#eef1f8">Alex</text>
+<text x="126" y="298" font-family="Segoe UI, Arial, sans-serif" font-size="11" fill="#8fa0c0">Running on This PC · port 52450</text>
+<rect x="80" y="316" width="286" height="28" rx="8" fill="#0a0f1c" stroke="#263047"/>
+<text x="92" y="335" font-family="Consolas, monospace" font-size="11" fill="#9aa6c0">Open the real window to type your prompt.</text>
+<rect x="80" y="354" width="112" height="26" rx="7" fill="#1a2a4d" stroke="#4d6fae"/>
+<text x="136" y="371" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="750" fill="#cfe0ff" text-anchor="middle">Open window</text>
+<rect x="200" y="354" width="62" height="26" rx="7" fill="#182033" stroke="#33415e"/>
+<text x="231" y="371" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="750" fill="#b7c2da" text-anchor="middle">Stop</text>
+<rect x="410" y="216" width="330" height="176" rx="15" fill="#111a2c" stroke="#2a3654"/>
+<circle cx="436" cy="244" r="6" fill="#71809c"/>
+<text x="452" y="249" font-family="Segoe UI, Arial, sans-serif" font-size="12" font-weight="750" fill="#9aa6c0">Stopped</text>
+<rect x="432" y="266" width="34" height="34" rx="10" fill="#2b6e60"/>
+<text x="449" y="289" font-family="Segoe UI, Arial, sans-serif" font-size="12" font-weight="800" fill="#061019" text-anchor="middle">SA</text>
+<text x="478" y="280" font-family="Segoe UI, Arial, sans-serif" font-size="14" font-weight="750" fill="#eef1f8">Sam</text>
+<text x="478" y="298" font-family="Segoe UI, Arial, sans-serif" font-size="11" fill="#8fa0c0">Stopped · signed in</text>
+<rect x="432" y="316" width="286" height="28" rx="8" fill="#0a0f1c" stroke="#263047"/>
+<text x="444" y="335" font-family="Consolas, monospace" font-size="11" fill="#9aa6c0">Press Sign in / Start. The real window opens here.</text>
+<rect x="432" y="354" width="70" height="26" rx="7" fill="#1a2a4d" stroke="#4d6fae"/>
+<text x="467" y="371" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="750" fill="#cfe0ff" text-anchor="middle">Start</text>
+<rect x="510" y="354" width="70" height="26" rx="7" fill="#182033" stroke="#33415e"/>
+<text x="545" y="371" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="750" fill="#b7c2da" text-anchor="middle">Details</text>
+<text x="58" y="408" font-family="Consolas, monospace" font-size="11" fill="#71809c">Show all tools opens Drive and saves it as your start view</text>
+</svg>

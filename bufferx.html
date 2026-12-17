@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bufferx: one calm control room for Freebuff work across your PCs · Bindles</title>
+<meta name="description" content="What Bufferx does today: a simple Home screen, Drive lanes across paired PCs, Network, Work, Recap and Fleet, with every session started by a human.">
+<meta name="author" content="Bindles">
+<meta name="theme-color" content="#f4f1e9">
+<link rel="canonical" href="https://bindles.github.io/bufferx.html">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='16' fill='%2314212a'/%3E%3Crect x='8' y='9' width='16' height='3' rx='1.5' fill='%23f4f1e9'/%3E%3Crect x='8' y='15' width='10' height='3' rx='1.5' fill='%238fd0ad'/%3E%3Crect x='8' y='21' width='13' height='3' rx='1.5' fill='%23f4f1e9'/%3E%3C/svg%3E">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Bufferx: one calm control room for Freebuff work across your PCs">
+<meta property="og:description" content="A simple Home screen, Drive lanes across paired PCs, Network, Work, Recap and Fleet, with every session started by a human.">
+<meta property="og:url" content="https://bindles.github.io/bufferx.html">
+<meta name="twitter:card" content="summary">
+<style>
+:root{--paper:#f4f1e9;--surface:#fffdf8;--ink:#14212a;--soft:#34454f;--muted:#64737a;--line:#d8d1c1;--blue:#0b5d8a;--blue-deep:#084766;--green:#256b4e;--green-soft:#e3efe7;--amber:#96621a;--mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;--serif:Charter,"Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif;--sans:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:radial-gradient(circle at 18% -12%,#fff,transparent 34rem),var(--paper);color:var(--ink);font:16px/1.7 var(--sans);-webkit-text-size-adjust:100%}a{color:var(--blue-deep);text-underline-offset:.16em}img{max-width:100%}.wrap{width:min(1120px,calc(100% - 48px));margin:auto}.narrow{width:min(780px,calc(100% - 48px));margin:auto}
+.top{border-bottom:1px solid var(--line);background:rgba(244,241,233,.86);backdrop-filter:blur(12px);position:sticky;top:0;z-index:5}.top .wrap{min-height:64px;display:flex;align-items:center;justify-content:space-between;gap:20px}.brand{display:flex;align-items:center;gap:9px;color:var(--ink);text-decoration:none;font-weight:650}.mark{width:26px;height:26px;border:1.5px solid var(--ink);border-radius:7px;display:grid;place-items:center}.mark:before{content:"";width:11px;height:3px;border-radius:2px;background:var(--blue);box-shadow:0 6px 0 #8fd0ad,0 -6px 0 var(--ink)}.topnav{display:flex;align-items:center;gap:18px}.back{font-size:13px;text-decoration:none;color:var(--soft)}.topnav a:hover{color:var(--blue)}
+.post-head{padding:clamp(54px,8vw,88px) 0 34px}.eyebrow{margin:0 0 18px;color:var(--blue-deep);font:600 10.5px/1.4 var(--mono);letter-spacing:.13em;text-transform:uppercase}.post-head h1{margin:0;font-family:var(--serif);font-size:clamp(2.35rem,5.4vw,4.05rem);font-weight:600;line-height:1;letter-spacing:-.045em;text-wrap:balance}.post-head h1 em{color:var(--blue);font-style:italic}.lede{margin:22px 0 0;color:var(--soft);font-size:clamp(1rem,1.5vw,1.17rem);line-height:1.66;max-width:44rem}.meta{display:flex;flex-wrap:wrap;gap:8px;margin-top:24px}.pill{border:1px solid var(--line);border-radius:999px;padding:5px 10px;color:var(--muted);font:600 9.5px/1.4 var(--mono);letter-spacing:.06em;text-transform:uppercase}
+.wide{width:min(960px,calc(100% - 48px));margin:0 auto}.post-body{padding:8px 0 30px}.post-body h2{margin:46px 0 0;font-family:var(--serif);font-size:clamp(1.8rem,3.4vw,2.45rem);font-weight:600;line-height:1.08;letter-spacing:-.035em;text-wrap:balance}.post-body h3{margin:28px 0 0;font-family:var(--serif);font-size:1.3rem;font-weight:600;line-height:1.2;letter-spacing:-.015em}.post-body p{margin:14px 0 0;color:var(--soft);font-size:16px;line-height:1.75}.post-body ul,.post-body ol{margin:14px 0 0;padding-left:20px;color:var(--soft);font-size:15.5px;line-height:1.75}.post-body li{margin:7px 0}.post-body strong{color:var(--ink)}.post-body code{padding:.1em .32em;border:1px solid var(--line);border-radius:4px;background:var(--surface);font:12.5px var(--mono);color:var(--blue-deep)}.post-body blockquote{margin:24px 0 0;padding:16px 20px;border-left:3px solid var(--green);border-radius:0 12px 12px 0;background:var(--green-soft);color:var(--soft);font-size:15px;line-height:1.7}.post-body blockquote p{margin:0;font-size:15px}
+.shot{margin:28px 0 0;border:1px solid var(--line);border-radius:13px;overflow:hidden;background:var(--surface);box-shadow:0 18px 44px rgba(20,33,42,.12)}.bar{display:flex;align-items:center;gap:7px;min-height:32px;padding:0 11px;background:#ebe6da;border-bottom:1px solid var(--line)}.dots{display:flex;gap:4px}.dots i{width:6px;height:6px;border-radius:50%;background:#bdb4a1}.url{flex:1;text-align:center;color:var(--muted);font:10px/1 var(--mono);overflow:hidden;white-space:nowrap;text-overflow:ellipsis}.tag{color:var(--green);font:600 9px/1 var(--mono);letter-spacing:.08em}.shot img{display:block;width:100%;height:auto}.shot figcaption{padding:10px 12px;border-top:1px solid var(--line);color:var(--muted);font-size:11.5px;line-height:1.5}.shot figcaption b{color:var(--soft)}
+.shots{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:28px 0 0}.shots .shot{margin:0}.shots .shot figcaption{font-size:11px}
+.notes{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:22px 0 0}.note{padding:18px;border:1px solid var(--line);border-radius:13px;background:var(--surface)}.note h3{margin:0;font-family:var(--serif);font-size:1.12rem}.note p{margin:7px 0 0;color:var(--muted);font-size:13px;line-height:1.62}
+.terminal{border:1px solid #283942;border-radius:13px;background:#0f1a20;color:#d8e0df;overflow:hidden;box-shadow:0 18px 44px rgba(15,26,32,.16);margin-top:24px}.term-head{min-height:40px;display:flex;align-items:center;gap:8px;padding:0 13px;border-bottom:1px solid #26373f;background:#14232b;color:#8a9ca2;font:10px/1 var(--mono)}.term-head span:nth-child(2){flex:1;text-align:center}.term-head .dots i{background:#3a4c54}.term pre{margin:0;padding:18px;overflow-x:auto;font:12px/1.8 var(--mono)}.term .p{color:#6f858c}.term .c{color:#f0f4ef}.term .n{color:#7f969b}.term .ok{color:#8fd0ad}
+.endlinks{margin:46px 0 0;padding:24px;border:1px solid var(--line);border-radius:15px;background:var(--surface)}.endlinks h2{margin:0;font-size:clamp(1.5rem,2.7vw,2rem)}.links{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}.btn{display:inline-flex;align-items:center;gap:8px;min-height:42px;padding:0 15px;border:1px solid var(--ink);border-radius:999px;background:var(--ink);color:var(--paper);font:650 13px/1 var(--sans);text-decoration:none}.btn:hover{background:var(--blue-deep);border-color:var(--blue-deep);color:#fff}.btn.ghost{background:transparent;color:var(--ink)}.btn.ghost:hover{background:var(--paper);color:var(--blue-deep)}
+.foot{border-top:1px solid var(--line);padding:30px 0;color:var(--muted);font:10.5px/1.5 var(--mono)}.foot .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px}.foot a{color:var(--soft);text-decoration:none}.foot a:hover{color:var(--blue)}
+@media(max-width:900px){.shots{grid-template-columns:1fr}.notes{grid-template-columns:1fr}}@media(max-width:640px){.wrap,.narrow,.wide{width:calc(100% - 32px)}.post-head{padding-top:40px}.post-head h1{font-size:clamp(2.2rem,9.5vw,3.1rem)}.topnav{gap:12px}}
+</style>
+</head>
+<body>
+<header class="top"><div class="wrap">
+  <a class="brand" href="./"><span class="mark"></span>Bindles</a>
+  <nav class="topnav" aria-label="Main">
+    <a class="back" href="./">Project map</a>
+    <a class="back" href="https://buffer.freebuff.site">Live site</a>
+  </nav>
+</div></header>
+
+<main>
+<article>
+  <header class="post-head narrow">
+    <p class="eyebrow">Project note · Bufferx</p>
+    <h1>One calm control room for <em>Freebuff work</em> across your PCs.</h1>
+    <p class="lede">Freebuff is built for one window at a time. Bufferx keeps several real Freebuff copies and paired home PCs in one plain place, without turning Freebuff into something it is not.</p>
+    <div class="meta">
+      <span class="pill">v0.2.0 preview</span>
+      <span class="pill">Windows + Linux</span>
+      <span class="pill">Rust</span>
+      <span class="pill">Local-first</span>
+    </div>
+  </header>
+
+  <div class="post-body wide">
+    <p>Bufferx (<code>fbx</code>) is a local-first control room for real Freebuff work across your own accounts and PCs. It starts the official Freebuff desktop app once per profile, with its own data folder and its own login, and lets a person see and steer those copies from one panel. It never acts as a Freebuff client and never sends prompts for you.</p>
+
+    <h2>Start with Home, open Drive when you need it</h2>
+    <p>The panel opens on a calm <strong>Home</strong> screen: big plain buttons, account cards and a needs-you strip. <strong>Add account</strong> and <strong>Sign in / Start</strong> open the real Freebuff window, where you sign in and type your prompt. <strong>Show all tools</strong> opens Drive and saves it as your start view.</p>
+    <p>Drive is the steering view: one lane per account, state, project, last line and one main action. It spans accounts on this PC and every paired PC, with a PC filter, a details drawer and a keyboard path (1 to 4, Enter and Esc). On a desktop window 760 px high or less, the compact layout fits four lanes without scrolling; more accounts show behind a count.</p>
+
+    <h2>One panel for the rest of the day</h2>
+    <div class="notes">
+      <article class="note"><h3>Network and paired PCs</h3><p>See PCs and phones on the home Wi-Fi, pair another PC with a short link or 8-digit code, then send clipboard text and files up to 16 MB between joined PCs.</p></article>
+      <article class="note"><h3>Work and files</h3><p>Queue a shell or tool command that you confirm by hand. A free PC with the right tags runs it, changed files come back for Apply or Discard, and one file map spans your PCs.</p></article>
+      <article class="note"><h3>Move workflow</h3><p>Bring accounts and projects that already live on this PC into Bufferx: create a profile per account, sign in once in the real window, scan folders, and know when the old workflow can retire.</p></article>
+      <article class="note"><h3>Recap and Fleet</h3><p>See what got done today, last session and this week, then export Markdown or one self-contained HTML page. Fleet shows live CPU, memory, disk, uptime and tool tags from each PC.</p></article>
+    </div>
+
+    <h2>What it never does</h2>
+    <blockquote>
+      <p>Bufferx runs the official Freebuff apps only. Every session starts by a human, every prompt is typed in the real window, one account belongs to one person, and tokens and profiles stay on your PCs. There is no prompt box, no synthetic input, no bot and no limit bypass.</p>
+    </blockquote>
+    <p>The panel needs its shared token for every API route. LAN mode is for your home network only, and the UI says so. Bufferx never stores a password and never uploads your history by itself.</p>
+
+    <h2>What works today and what comes next</h2>
+    <p>Built today: Home and Drive views, the compact Drive layout, profile start, stop, restart and open window, Network with pairing, clipboard and files, Move workflow, Work with Apply or Discard, a shared file map, Recap and journal, Fleet with live stats, direct PC-to-PC transfer, a live copy guard, local edit, tasks, the waiting list, hooks, audit export, and a Tool Hub agent install line.</p>
+    <p>Planned next: the opt-in Tiles view that tiles the real windows, phone remote access over the same data, the Where engine that picks the PC with the right tools for a job, and Tool Hub capsules on the 3060 hub. Tiles and phone show state and start or stop sessions on a human tap; chat stays in the official Freebuff app.</p>
+
+    <h2>A long soak and honest limits</h2>
+    <p>The project runs on a shared kanban; live totals stay on the board and the public site. The real multi-hour test with four signed-in profiles waits for a person to sit with it; the short safe soak runs passed. Source and binaries are private during the preview, and the public site shows only product facts and roadmap totals from the board.</p>
+
+    <div class="endlinks">
+      <h2>Open the live site</h2>
+      <div class="links">
+        <a class="btn" href="https://buffer.freebuff.site">Bufferx live site →</a>
+        <a class="btn ghost" href="./">Project map</a>
+        <a class="btn ghost" href="https://github.com/Bindles/bindles/blob/main/PROJECT_MAP.md#bufferx">Map entry</a>
+      </div>
+    </div>
+  </div>
+</article>
+</main>
+<footer class="foot"><div class="wrap"><span>Built by <a href="https://github.com/Bindles">Bindles</a> · Bufferx v0.2.0 preview · private source</span><span><a href="https://buffer.freebuff.site">Live site</a> · <a href="./">Project map</a> · <a href="https://github.com/Bindles/bindles/blob/main/PROJECT_MAP.md">Full map</a></span></div></footer>
+</body>
+</html>
