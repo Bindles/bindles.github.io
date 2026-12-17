@@ -55,7 +55,7 @@
 <div class="wrap">
   <div class="stats">
     <div class="stat"><b>7 crates</b><span>one workspace · schema to Studio to CLI</span></div>
-    <div class="stat"><b>3 screens</b><span>list, new, and edit generated per resource</span></div>
+    <div class="stat"><b>129 tests</b><span>workspace tests passing on the current checkout</span></div>
     <div class="stat"><b>100 ms</b><span>screen poll · content-hash change detection</span></div>
     <div class="stat"><b>0</b><span>browser or webview dependencies at runtime</span></div>
   </div>
@@ -63,10 +63,19 @@
 <section class="wrap section">
   <div class="head"><div><p class="kicker">What it is</p><h2>The Rails loop, compiled to a native window.</h2></div><p>Define data once. railui writes the migration, SQLite access, typed models, and screens. Open Studio to change layout, and watch the running app pick up valid screen edits without a restart.</p></div>
   <div class="grid">
-    <article class="card"><span class="n">01 · Schema + codegen</span><h3>One schema file. Working screens.</h3><p>Define resources and fields in <code>schema.json</code>. <code>railui generate resource</code> adds a migration, FTS5 search, typed Rust models, and default list, new, and edit screens.</p></article>
+    <article class="card"><span class="n">01 · Schema + codegen</span><h3>One schema file. Working screens.</h3><p>Define resources and fields in <code>schema.json</code>. <code>railui generate resource</code> adds a migration, weighted FTS5 search with CJK support, typed Rust models, and default list, new, and edit screens. Additive field edits use <code>--alter</code>.</p></article>
     <article class="card"><span class="n">02 · Local SQLite</span><h3>One file. No server.</h3><p>Each project uses <code>railui.db</code> on your machine. Checksummed migrations, field validation, unique checks, FTS5 search, sorting, and paging are built in. Single user by design.</p></article>
     <article class="card"><span class="n">03 · Freeform Studio</span><h3>Lay out screens on a grid.</h3><p>A separate builder for the 24-column × 32 px grid. Add, select, move, resize, duplicate, undo, and redo. Saves are atomic and external-edit conflicts need an explicit Overwrite or Discard.</p></article>
   </div>
+</section>
+<section class="wrap section" style="padding-top:0">
+  <div class="head"><div><p class="kicker">Search that explains itself</p><h2>Weighted ranking, plus CJK text that splits.</h2></div><p>Search stays on local SQLite FTS5. New projects get two indexes from the same generated migration, and old projects keep working through a fallback scan.</p></div>
+  <div class="grid">
+    <article class="card"><span class="n">01 · Rank</span><h3>Weights you can read in the schema.</h3><p>Set <code>search_weight</code> on a searchable field, or add <code>:weight=4</code> to <code>railui generate resource</code>. With search active and no column sort, results order by weighted <code>bm25(...) ASC, id DESC</code>. Clicking a column header still overrides relevance. Changing a weight alone updates <code>schema.json</code>; no migration is written.</p></article>
+    <article class="card"><span class="n">02 · Tokenize</span><h3>Trigram index for CJK substrings.</h3><p>Alongside the <code>unicode61</code> index, generated migrations create a <code>trigram remove_diacritics 2</code> FTS5 table. A CJK term of three or more characters finds substrings inside longer spans, with both indexes kept in sync by the same insert, update, and delete triggers.</p></article>
+    <article class="card"><span class="n">03 · Fall back</span><h3>Short terms and old databases still work.</h3><p>One- and two-character CJK terms cannot use a trigram index. They use a bound-parameter substring scan over searchable columns, as do databases created before the trigram table existed. No forced migration. There is no fuzzy matching, stemming, synonyms, or per-query weight override; short CJK scans cost more on large tables.</p></article>
+  </div>
+  <p class="more" style="margin-top:18px;font-size:13px"><a href="https://github.com/Bindles/railui/blob/main/docs/search.md">Read the search design: how it routes queries and why two indexes plus a fallback</a></p>
 </section>
 <section class="wrap section" style="padding-top:0">
   <div class="columns">
@@ -77,8 +86,9 @@
       <ul>
         <li><strong>Live now:</strong> list, new, and edit screen JSON. Same-size rewrites are detected even when the modification time does not change.</li>
         <li><strong>Restart for now:</strong> <code>schema.json</code>, migrations, Rust code, and <code>Cargo.toml</code>.</li>
-        <li><strong>Iron-informed roadmap:</strong> schema and migration safety, then generation-based Rust action reload behind a stable C ABI and JSON envelope. A failed build keeps the old generation serving.</li>
-        <li><strong>Measured, not assumed:</strong> 82 workspace tests pass, including a same-size, unchanged-mtime watcher test. The 200 ms write-to-repaint target is not yet proven.</li>
+        <li><strong>Reload hardening:</strong> an 80 ms settling window avoids error flashes from two-step saves; broken files retry about every 500 ms; a live <code>schema.json</code> edit shows a restart notice and never runs migrations. Valid reloads measured under 200 ms on the test host (worst 140.24 ms across output sizes and 6 CPU hogs); other compositors remain unverified.</li>
+        <li><strong>Iron-informed roadmap:</strong> Rust action hot swap is still planned. It would use a worker <code>cdylib</code> behind a stable C ABI and JSON envelope, with a failed build keeping the old generation serving.</li>
+        <li><strong>Measured, not assumed:</strong> 129 workspace tests pass, including same-size, unchanged-mtime watcher and weighted/CJK search tests. See <a href="https://github.com/Bindles/railui/blob/main/docs/search.md">search design</a> and <a href="https://github.com/Bindles/railui/blob/main/docs/performance.md">performance notes</a>.</li>
       </ul>
       <p style="margin-top:20px"><a href="https://github.com/Bindles/railui/blob/main/docs/hot-reload.md">Hot-reload design</a> · <a href="https://github.com/Bindles/railui/blob/main/docs/limitations.md">Limitations</a> · <a href="https://github.com/Bindles/railui/blob/main/docs/quickstart.md">Quick start</a></p>
     </div>
@@ -88,13 +98,13 @@
 <span class="p">$</span> <span class="c">railui new /tmp/railui-shop --framework-path "$PWD"</span>
 <span class="p">$</span> <span class="c">cd /tmp/railui-shop</span>
 <span class="p">$</span> <span class="c">railui generate resource Post \</span>
-<span class="c">    title:text:required:searchable \</span>
+<span class="c">    title:text:required:searchable:weight=4 \</span>
 <span class="c">    body:long_text:searchable published:boolean:default=false</span>
 <span class="p">$</span> <span class="c">railui dev</span>
 <span class="n"># native window opens on the Posts list</span>
 <span class="p">$</span> <span class="c">railui studio --screen posts.list</span>
 <span class="n"># save a screen; the running app reloads valid edits</span>
-<span class="ok">82 tests · Apache-2.0 · local SQLite · no webview</span></pre>
+<span class="ok">129 tests · Apache-2.0 · local SQLite · no webview</span></pre>
     </div>
   </div>
 </section>
@@ -103,12 +113,12 @@
     <p class="kicker">Honest status</p>
     <h2>1.0 is useful and early. Here is the edge.</h2>
     <ul class="status-grid">
-      <li><strong>Platform:</strong> Linux only. Wayland is tested; X11 is enabled but untested.</li>
-      <li><strong>Input + a11y:</strong> accessibility, IME, and non-Latin typing are unverified in 1.0.</li>
-      <li><strong>Performance:</strong> idle memory misses the 100 MB target (about 183 MiB RSS on the test host). Search median is 2.9 ms over 100,000 rows.</li>
-      <li><strong>Data model:</strong> no relations, auth, multi-user mode, sync, or server. No soft delete.</li>
-      <li><strong>Packaging:</strong> no crates.io publication yet. Generated apps use a path dependency on the framework checkout.</li>
-      <li><strong>Studio:</strong> button-driven, no keyboard shortcuts, single selection, screens only, no schema editing.</li>
+      <li><strong>Platform:</strong> Linux only. Wayland is tested; an X11 client smoke test passes under Xwayland, but a native Xorg desktop is unverified.</li>
+      <li><strong>Input + a11y:</strong> the accessibility audit records gaps; IME, clipboard, focus traversal, date picker, and screen-reader behavior remain unverified. Studio has keyboard shortcuts with input-focus protection; the runtime keyboard-only CRUD path is incomplete.</li>
+      <li><strong>Performance:</strong> idle memory misses the 100 MB target (about 183 MiB RSS on the test host). Cold start measured under 300 ms with app/project cache eviction. Data-layer search median is 4.1 ms over 100,000 rows (idle, test host; normal Latin path, not CJK fallback). Reload timings are capture-return upper bounds on one host. Scroll frame pacing and the 30 ms save target remain unproven.</li>
+      <li><strong>Data model:</strong> no relations, auth, multi-user mode, sync, or server. No soft delete. Search has per-field weights, CJK substring search, and a fallback scan for short CJK terms; no fuzzy matching, stemming, synonyms, or per-query weights.</li>
+      <li><strong>Packaging:</strong> no crates.io publication yet. <code>railui new --vendor</code> creates a self-contained project template, and the runtime finds its project folder from the executable directory or its ancestors.</li>
+      <li><strong>Studio:</strong> keyboard shortcuts, unsaved-edit recovery snapshots, and a close-window Save / Discard / Cancel prompt are in place. Single selection, screens only, no schema editing.</li>
     </ul>
     <p class="more">Read the full <a href="https://github.com/Bindles/railui/blob/main/docs/limitations.md">limitations</a> and <a href="https://github.com/Bindles/railui/blob/main/docs/performance.md">performance notes</a> before using railui for real data.</p>
   </div>
