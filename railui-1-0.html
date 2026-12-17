@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>railui 1.0: native CRUD apps with live screens · Bindles</title>
+<meta name="description" content="What shipped in railui 1.0, what content-hash screen reload guarantees, and what Iron's hot-reload design changed in the roadmap.">
+<meta name="author" content="Bindles">
+<meta name="theme-color" content="#f4f1e9">
+<link rel="canonical" href="https://bindles.github.io/railui-1-0.html">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='16' fill='%2314212a'/%3E%3Crect x='8' y='9' width='16' height='3' rx='1.5' fill='%23f4f1e9'/%3E%3Crect x='8' y='15' width='10' height='3' rx='1.5' fill='%238fd0ad'/%3E%3Crect x='8' y='21' width='13' height='3' rx='1.5' fill='%23f4f1e9'/%3E%3C/svg%3E">
+<meta property="og:type" content="article">
+<meta property="og:title" content="railui 1.0: native CRUD apps with live screens">
+<meta property="og:description" content="What shipped in railui 1.0, what content-hash screen reload guarantees, and what Iron's hot-reload design changed in the roadmap.">
+<meta property="og:url" content="https://bindles.github.io/railui-1-0.html">
+<meta property="og:image" content="https://bindles.github.io/img/railui-runtime.png">
+<meta property="og:image:width" content="1920">
+<meta property="og:image:height" content="1080">
+<meta name="twitter:card" content="summary_large_image">
+<style>
+:root{--paper:#f4f1e9;--surface:#fffdf8;--ink:#14212a;--soft:#34454f;--muted:#64737a;--line:#d8d1c1;--blue:#0b5d8a;--blue-deep:#084766;--green:#256b4e;--green-soft:#e3efe7;--amber:#96621a;--mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;--serif:Charter,"Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif;--sans:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:radial-gradient(circle at 18% -12%,#fff,transparent 34rem),var(--paper);color:var(--ink);font:16px/1.7 var(--sans);-webkit-text-size-adjust:100%}a{color:var(--blue-deep);text-underline-offset:.16em}img{max-width:100%}.wrap{width:min(1120px,calc(100% - 48px));margin:auto}.narrow{width:min(780px,calc(100% - 48px));margin:auto}
+.top{border-bottom:1px solid var(--line);background:rgba(244,241,233,.86);backdrop-filter:blur(12px);position:sticky;top:0;z-index:5}.top .wrap{min-height:64px;display:flex;align-items:center;justify-content:space-between;gap:20px}.brand{display:flex;align-items:center;gap:9px;color:var(--ink);text-decoration:none;font-weight:650}.mark{width:26px;height:26px;border:1.5px solid var(--ink);border-radius:7px;display:grid;place-items:center}.mark:before{content:"";width:11px;height:3px;border-radius:2px;background:var(--blue);box-shadow:0 6px 0 #8fd0ad,0 -6px 0 var(--ink)}.topnav{display:flex;align-items:center;gap:18px}.back{font-size:13px;text-decoration:none;color:var(--soft)}.topnav a:hover{color:var(--blue)}
+.post-head{padding:clamp(54px,8vw,88px) 0 34px}.eyebrow{margin:0 0 18px;color:var(--blue-deep);font:600 10.5px/1.4 var(--mono);letter-spacing:.13em;text-transform:uppercase}.post-head h1{margin:0;font-family:var(--serif);font-size:clamp(2.35rem,5.4vw,4.05rem);font-weight:600;line-height:1;letter-spacing:-.045em;text-wrap:balance}.post-head h1 em{color:var(--blue);font-style:italic}.lede{margin:22px 0 0;color:var(--soft);font-size:clamp(1rem,1.5vw,1.17rem);line-height:1.66;max-width:44rem}.meta{display:flex;flex-wrap:wrap;gap:8px;margin-top:24px}.pill{border:1px solid var(--line);border-radius:999px;padding:5px 10px;color:var(--muted);font:600 9.5px/1.4 var(--mono);letter-spacing:.06em;text-transform:uppercase}
+.wide{width:min(960px,calc(100% - 48px));margin:0 auto}.post-body{padding:8px 0 30px}.post-body h2{margin:46px 0 0;font-family:var(--serif);font-size:clamp(1.8rem,3.4vw,2.45rem);font-weight:600;line-height:1.08;letter-spacing:-.035em;text-wrap:balance}.post-body h3{margin:28px 0 0;font-family:var(--serif);font-size:1.3rem;font-weight:600;line-height:1.2;letter-spacing:-.015em}.post-body p{margin:14px 0 0;color:var(--soft);font-size:16px;line-height:1.75}.post-body ul,.post-body ol{margin:14px 0 0;padding-left:20px;color:var(--soft);font-size:15.5px;line-height:1.75}.post-body li{margin:7px 0}.post-body strong{color:var(--ink)}.post-body code{padding:.1em .32em;border:1px solid var(--line);border-radius:4px;background:var(--surface);font:12.5px var(--mono);color:var(--blue-deep)}.post-body blockquote{margin:24px 0 0;padding:16px 20px;border-left:3px solid var(--green);border-radius:0 12px 12px 0;background:var(--green-soft);color:var(--soft);font-size:15px;line-height:1.7}.post-body blockquote p{margin:0;font-size:15px}
+.shot{margin:28px 0 0;border:1px solid var(--line);border-radius:13px;overflow:hidden;background:var(--surface);box-shadow:0 18px 44px rgba(20,33,42,.12)}.bar{display:flex;align-items:center;gap:7px;min-height:32px;padding:0 11px;background:#ebe6da;border-bottom:1px solid var(--line)}.dots{display:flex;gap:4px}.dots i{width:6px;height:6px;border-radius:50%;background:#bdb4a1}.url{flex:1;text-align:center;color:var(--muted);font:10px/1 var(--mono);overflow:hidden;white-space:nowrap;text-overflow:ellipsis}.tag{color:var(--green);font:600 9px/1 var(--mono);letter-spacing:.08em}.shot img{display:block;width:100%;height:auto}.shot figcaption{padding:10px 12px;border-top:1px solid var(--line);color:var(--muted);font-size:11.5px;line-height:1.5}.shot figcaption b{color:var(--soft)}
+.shots{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:28px 0 0}.shots .shot{margin:0}.shots .shot figcaption{font-size:11px}
+.notes{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:22px 0 0}.note{padding:18px;border:1px solid var(--line);border-radius:13px;background:var(--surface)}.note h3{margin:0;font-family:var(--serif);font-size:1.12rem}.note p{margin:7px 0 0;color:var(--muted);font-size:13px;line-height:1.62}
+.terminal{border:1px solid #283942;border-radius:13px;background:#0f1a20;color:#d8e0df;overflow:hidden;box-shadow:0 18px 44px rgba(15,26,32,.16);margin-top:24px}.term-head{min-height:40px;display:flex;align-items:center;gap:8px;padding:0 13px;border-bottom:1px solid #26373f;background:#14232b;color:#8a9ca2;font:10px/1 var(--mono)}.term-head span:nth-child(2){flex:1;text-align:center}.term-head .dots i{background:#3a4c54}.term pre{margin:0;padding:18px;overflow-x:auto;font:12px/1.8 var(--mono)}.term .p{color:#6f858c}.term .c{color:#f0f4ef}.term .n{color:#7f969b}.term .ok{color:#8fd0ad}
+.endlinks{margin:46px 0 0;padding:24px;border:1px solid var(--line);border-radius:15px;background:var(--surface)}.endlinks h2{margin:0;font-size:clamp(1.5rem,2.7vw,2rem)}.links{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}.btn{display:inline-flex;align-items:center;gap:8px;min-height:42px;padding:0 15px;border:1px solid var(--ink);border-radius:999px;background:var(--ink);color:var(--paper);font:650 13px/1 var(--sans);text-decoration:none}.btn:hover{background:var(--blue-deep);border-color:var(--blue-deep);color:#fff}.btn.ghost{background:transparent;color:var(--ink)}.btn.ghost:hover{background:var(--paper);color:var(--blue-deep)}
+.foot{border-top:1px solid var(--line);padding:30px 0;color:var(--muted);font:10.5px/1.5 var(--mono)}.foot .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px}.foot a{color:var(--soft);text-decoration:none}.foot a:hover{color:var(--blue)}
+@media(max-width:900px){.shots{grid-template-columns:1fr}.notes{grid-template-columns:1fr}}@media(max-width:640px){.wrap,.narrow,.wide{width:calc(100% - 32px)}.post-head{padding-top:40px}.post-head h1{font-size:clamp(2.2rem,9.5vw,3.1rem)}.topnav{gap:12px}}
+</style>
+</head>
+<body>
+<header class="top"><div class="wrap"><a class="brand" href="./"><span class="mark"></span>railui <small style="font:500 9px var(--mono);color:var(--muted);letter-spacing:.08em">launch note</small></a><nav class="topnav"><a class="back" href="railui.html">Project</a><a class="back" href="./">← All projects</a></nav></div></header>
+<main>
+<header class="narrow post-head">
+  <p class="eyebrow">Launch note · 2026-12-17 · Bindles</p>
+  <h1>railui 1.0: native CRUD apps with <em>live screens</em>.</h1>
+  <p class="lede">railui shipped its first release on 2026-12-16. It turns a resource schema into a native Rust desktop app with local SQLite, freeform screens, and a developer loop that reloads screen edits without a restart. Here is what shipped, what reload really guarantees, and what Iron's hot-reload design changed in our plan.</p>
+  <div class="meta"><span class="pill">Rust</span><span class="pill">GPUI 0.3.0</span><span class="pill">SQLite + FTS5</span><span class="pill">Linux / Wayland</span><span class="pill">Apache-2.0</span></div>
+</header>
+<article class="narrow post-body">
+  <figure class="shot">
+    <div class="bar"><span class="dots"><i></i><i></i><i></i></span><span class="url">railui-shop · posts.list</span><span class="tag">NATIVE GPUI</span></div>
+    <img src="img/railui-runtime.png" width="1920" height="1080" alt="The railui runtime showing the Posts list screen with a sidebar, search box, New Post button, and sortable table.">
+    <figcaption><b>The generated Posts app.</b> One resource definition produced the SQLite table, migration, Rust models, and list, new, and edit screens.</figcaption>
+  </figure>
+
+  <h2>What shipped in 1.0</h2>
+  <p><strong>railui</strong> is a Rails-like native desktop framework for internal CRUD apps. You write <code>schema.json</code>, run <code>railui generate resource</code>, and get a local SQLite table, validation, FTS5 search, typed Rust models, and working screens. Screens are freeform JSON layout files on a 24-column grid. Custom logic is Rust. The app draws with GPUI 0.3.0 on the GPU. There is no browser, no webview, and no server.</p>
+  <p>The workspace has seven crates: <code>railui-core</code> for schema, screen documents, validation, and grid rules; <code>railui-data</code> for SQLite, migrations, CRUD, and search; <code>railui-codegen</code> for scaffolding and generation; <code>railui-ui</code> for the pinned GPUI wrapper, theme, and widgets; <code>railui-runtime</code> for the native app; <code>railui-studio</code> for the separate freeform builder; and <code>railui-cli</code> for the <code>railui</code> command.</p>
+  <p>Studio adds, moves, resizes, duplicates, and deletes nodes on the grid. It has undo/redo, atomic saves, and explicit overwrite/discard handling when a screen file changes underneath unsaved edits. The runtime covers list, new, and edit screens, typed field controls, validation messages, error banners, paging, virtualized tables, five built-in actions, and custom Rust actions.</p>
+  <p>That surface is covered by 82 passing workspace tests, a warning-free all-targets check, a release build, and a packaged <code>x86_64-linux</code> tarball with a SHA-256 checksum. The source is at <a href="https://github.com/Bindles/railui">github.com/Bindles/railui</a> and the first release is <a href="https://github.com/Bindles/railui/releases/tag/v1.0.0">v1.0.0</a>. The crates are not published to crates.io yet.</p>
+
+  <h2>The hot-reload lesson from Iron</h2>
+  <p>railui 1.0 shipped with live screen reload, but the first watcher had a quiet flaw: it fingerprinted each <code>screens/*.json</code> file by modification time and length. If an edit kept the same byte length and landed in the same timestamp tick, the watcher could miss it. Most saves changed one or both, so it usually worked. “Usually” is not a contract.</p>
+  <p>Iron's hot reload gave a clearer way to think about the problem. Its design has two layers. The first is a content-hash watcher with a separate refresh path for templates and assets, so a view edit does not rebuild Rust. The second is larger: a running host keeps its listener and runtime, builds application code as a worker <code>cdylib</code>, and swaps in a new generation behind a stable C ABI and a versioned JSON envelope. The swap is atomic, a failed build keeps the old generation serving, and requests already in flight finish on the generation where they started. The development loop adds fast build and replay paths plus browser refresh and a compile-error overlay.</p>
+  <p>railui is a desktop app, not an HTTP server. It has no listener or request sockets. But the split still maps well: screen JSON is the refresh layer, and Rust actions are the generation layer. So 1.0 got the first layer fixed now, and the second layer went on the roadmap instead of being hand-waved into a release note.</p>
+
+  <h3>Layer one, fixed in 1.0</h3>
+  <p><code>ScreenWatcher</code> now reads each top-level <code>screens/*.json</code> file and computes a 64-bit FNV-1a content hash. A GPUI task polls every 100 ms. A same-size rewrite with the same modification time changes the hash and triggers a reload. There is a regression test for exactly that case: it rewrites a three-byte file, resets the timestamp to the original value, checks the metadata still matches, and asserts the watcher reports the change.</p>
+  <p>When a change is valid, the runtime loads and validates all screens, swaps the in-memory map, keeps the current route if its screen still exists, and shows a green <strong>Screens reloaded</strong> notice. When a change is invalid, the last good screens stay active and a red error banner names the file and message. Fixing the file triggers another reload. If the active screen is removed, the runtime falls back to the first resource's list screen or a welcome page.</p>
+  <div class="shots">
+    <figure class="shot">
+      <div class="bar"><span class="dots"><i></i><i></i><i></i></span><span class="url">valid edit · screens reloaded</span><span class="tag">LIVE</span></div>
+      <img src="img/railui-reload.png" width="1920" height="1080" alt="The railui runtime after a valid screen edit, showing the green Screens reloaded notice.">
+      <figcaption><b>Valid edit.</b> The screen map swaps in memory and the app shows <code>Screens reloaded</code>.</figcaption>
+    </figure>
+    <figure class="shot">
+      <div class="bar"><span class="dots"><i></i><i></i><i></i></span><span class="url">invalid edit · old screens kept</span><span class="tag">FALLBACK</span></div>
+      <img src="img/railui-reload-error.png" width="1920" height="1080" alt="The railui runtime after invalid screen JSON, keeping the old layout and showing a red error banner that names the file.">
+      <figcaption><b>Invalid edit.</b> The old layout stays active while the red banner names the file and parse error.</figcaption>
+    </figure>
+  </div>
+
+  <h3>Layer two, still on the roadmap</h3>
+  <p>Rust actions, schema changes, migrations, and <code>Cargo.toml</code> still need a restart. The roadmap now gives hot reload its own category with clear phases:</p>
+  <ul>
+    <li><strong>Watcher hardening:</strong> settle or debounce rapid writes, show reload status in the UI, and measure true write-to-repaint time. <code>RAILUI_TRACE=1</code> now logs how long a reload attempt takes, but that is not the same as the full target.</li>
+    <li><strong>Schema and migration safety:</strong> decide what can reload without risking data and require a restart for anything that touches SQLite structure.</li>
+    <li><strong>Rust actions across a generation boundary:</strong> compile custom action handlers as a worker library, call them through a small C ABI with a JSON request/response envelope, build to a fresh artifact, validate before loading, and swap atomically. A failed build or rejected load must leave the old generation active, and an in-flight action must finish before its library unloads.</li>
+    <li><strong>Widgets stay honest:</strong> GPUI widgets are Rust generic types and cannot cross a C ABI. Built-in rendering stays in the host; actions and view-model logic are the first candidates for a reloadable generation.</li>
+    <li><strong>Faster dev loop:</strong> optional fast linker or compile-replay work, in the spirit of Iron's dev loop, only after the safety seam exists.</li>
+  </ul>
+  <blockquote><p>The design direction is Iron-informed, not Iron-copied. railui 1.0 does not reload Rust actions, does not use a worker <code>cdylib</code>, and does not claim Iron's reload speed. The <a href="https://github.com/Bindles/railui/blob/main/docs/hot-reload.md">hot-reload design note</a> records what exists now, what is planned, and what is still unknown.</p></blockquote>
+
+  <h2>What reload does and does not guarantee</h2>
+  <div class="notes">
+    <article class="note"><h3>It reloads screens</h3><p>Top-level <code>screens/*.json</code> files. Valid edits swap the entire screen map. Polling is about every 100 ms, and detection is by content hash, not timestamp.</p></article>
+    <article class="note"><h3>It keeps a good state</h3><p>Invalid JSON or validation errors keep the previous screens and show a diagnostic banner. Removing the active screen falls back to the first resource list or the welcome page.</p></article>
+    <article class="note"><h3>It needs a restart for code</h3><p><code>schema.json</code>, migrations, Rust actions, and <code>Cargo.toml</code> are loaded at startup. Changes there need a restart of <code>railui dev</code>.</p></article>
+    <article class="note"><h3>It is not a latency promise</h3><p>The target is under 200 ms from write to repaint. That exact number is not proven. The 100 ms poll, file read, validation, and next frame all add up, and the reload trace should be measured before claiming a budget.</p></article>
+    <article class="note"><h3>State is best effort</h3><p>Form inputs stay in place on reload where the screen still has the same fields. The contract covers screen definitions, not arbitrary in-flight state or unsaved edits.</p></article>
+    <article class="note"><h3>It is part of 1.0's limits</h3><p>Linux only, Wayland tested, X11 untested; accessibility and IME unverified; idle memory misses the 100 MB target; no relations, auth, multi-user, or server. See <a href="https://github.com/Bindles/railui/blob/main/docs/limitations.md">limitations</a>.</p></article>
+  </div>
+
+  <h2>Try it</h2>
+  <p>Build the CLI, create a project outside the framework checkout, generate a Posts resource, and open the native window:</p>
+  <div class="terminal">
+    <div class="term-head"><span class="dots"><i></i><i></i><i></i></span><span>~/railui</span><span></span></div>
+    <pre><span class="p">$</span> <span class="c">cargo build -p railui-cli</span>
+<span class="p">$</span> <span class="c">export PATH="$PWD/target/debug:$PATH"</span>
+<span class="p">$</span> <span class="c">railui new /tmp/railui-shop --framework-path "$PWD"</span>
+<span class="p">$</span> <span class="c">cd /tmp/railui-shop</span>
+<span class="p">$</span> <span class="c">railui generate resource Post title:text:required:searchable \</span>
+<span class="c">    body:long_text:searchable published:boolean:default=false</span>
+<span class="p">$</span> <span class="c">railui dev</span>
+<span class="n"># edit a screen in Studio or a text editor; valid edits reload live</span>
+<span class="ok">82 tests · local SQLite · Apache-2.0 · no webview</span></pre>
+  </div>
+
+  <div class="endlinks">
+    <h2>Read the code and the notes</h2>
+    <div class="links">
+      <a class="btn" href="railui.html">Project page →</a>
+      <a class="btn ghost" href="https://github.com/Bindles/railui">GitHub source</a>
+      <a class="btn ghost" href="https://github.com/Bindles/railui/releases/tag/v1.0.0">Release v1.0.0</a>
+      <a class="btn ghost" href="https://github.com/Bindles/railui/blob/main/docs/quickstart.md">Quick start</a>
+      <a class="btn ghost" href="https://github.com/Bindles/railui/blob/main/docs/hot-reload.md">Hot-reload design</a>
+    </div>
+  </div>
+</article>
+</main>
+<footer class="foot"><div class="wrap"><span>Built by <a href="https://github.com/Bindles">Bindles</a> · railui 1.0.0 · Apache-2.0</span><span><a href="railui.html">railui</a> · <a href="https://github.com/Bindles/railui">GitHub</a> · <a href="https://github.com/Bindles/railui/releases/tag/v1.0.0">Release</a> · <a href="./">Project map</a></span></div></footer>
+</body>
+</html>

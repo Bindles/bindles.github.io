@@ -16,7 +16,9 @@ Then open <http://localhost:8000/>.
 - `iron-core/` — Iron × Codefield lab
 - `skills/` — web copy of the parallel-delivery skill
 - `knuth-eye.html` — knuth-eye project page
-- `img/` — images used by the pages
+- `railui.html` — railui project page
+- `railui-1-0.html` — railui 1.0 launch note and hot-reload story
+- `img/` — images used by the pages, including `img/railui-*.png` screenshots
 - `index copy*.html`, `index-bk-*.html`, `index-cp-*.html` — older page snapshots kept for reference
 
 Related: [profile README](https://github.com/Bindles/bindles) · [project map](https://github.com/Bindles/bindles/blob/main/PROJECT_MAP.md) · [engineering checks](https://github.com/Bindles/bindles/blob/main/QUALITY.md)

@@ -114,15 +114,17 @@
       <h2 id="what">What it is for</h2>
       <p>Use it when a task has several independent parts and wall-clock time matters. It turns the work into cards that own separate files, sends flat waves of cards, and integrates each wave before the next one starts.</p>
       <p>Parallelism buys time. It does not buy quality. One integrator still reads the combined tree, resolves seams, and runs the full check.</p>
+      <p>File-owning cards need a workspace-capable agent. Web-only research agents are only for pure lookups, never for cards that must write or verify files.</p>
     </section>
 
     <section class="section" aria-labelledby="rules">
-      <h2 id="rules">The four rules</h2>
+      <h2 id="rules">The five rules</h2>
       <div class="grid">
         <article class="card"><h3>Disjoint files</h3><p>No two cards write the same path. If they do, merge the cards. Last-write-wins loses work without a warning.</p></article>
         <article class="card"><h3>Contracts first</h3><p>Write the names, shapes, and seams before fan-out. If two cards could invent the same name, the contract is not ready.</p></article>
         <article class="card"><h3>Flat waves</h3><p>Send at most six cards at a time. Subagents cannot spawn subagents, so depth comes from sequencing waves.</p></article>
         <article class="card"><h3>Verify claims</h3><p>An agent report is a claim. Check the diff, the command, and its exit code. “Should work” is not evidence.</p></article>
+        <article class="card"><h3>Workspace-capable owners</h3><p>File-owning, command-running, or deliverable-producing cards need a workspace-capable agent. Web-only agents are only for pure research. A text draft is not a delivered file.</p></article>
       </div>
     </section>
 
