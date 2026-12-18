@@ -291,7 +291,7 @@ table.rt-table{width:100%;border-collapse:collapse;font-size:12px}
 
   <section class="app-shell st-shell" id="studioApp" aria-label="railui Studio simulation" hidden></section>
 
-  <p class="demo-foot">This page is a faithful browser simulation of the railui native app and Studio, built with plain HTML, CSS and JavaScript. The real app is Rust + GPUI + SQLite. <a href="../railui.html">Project page</a> · <a href="how-and-why.html">How &amp; why</a> · <a href="blog.html">Blog</a> · <a href="https://github.com/Bindles/railui">Source</a></p>
+  <p class="demo-foot">This page is a faithful browser simulation of the railui native app and Studio, built with plain HTML, CSS and JavaScript. The real app is Rust + GPUI + SQLite. <a href="../railui.html" target="_top">Project page</a> · <a href="how-and-why.html" target="_top">How &amp; why</a> · <a href="blog.html" target="_top">Blog</a> · <a href="https://github.com/Bindles/railui" target="_blank" rel="noopener">Source</a></p>
 </div>
 <div id="dialogRoot"></div>
 
@@ -331,7 +331,7 @@ function seedRuntime() {
     nextPostId: 9,
     nextCategoryId: 4
   };
-  rt = { resource: 'posts', view: 'list', editId: null, search: '', sort: null, page: 1, trash: false, errors: {}, banner: null, form: null, filterCategory: null, trashConfirm: null, actionToken: 0, pendingAction: null, startedTrashed: false };
+  rt = { resource: 'posts', view: 'list', editId: null, search: '', sort: null, page: 1, trash: false, errors: {}, banner: null, form: null, filterCategory: null, trashConfirm: null, actionToken: 0, pendingAction: null };
 }
 function catName(id) { const c = DB.categories.find(c => c.id === id); return c ? c.name : '—'; }
 function activePosts() { return DB.posts.filter(p => !p.deleted_at); }
@@ -343,15 +343,6 @@ function paintRtBanner() {
   if (!rt.banner) { el.innerHTML = ''; return; }
   el.innerHTML = `<div class="rt-banner ${rt.banner.kind}" role="status">${esc(rt.banner.text)}<button type="button" data-act="dismiss-banner" aria-label="Dismiss">×</button></div>`;
 }
-function navTo(view, opts) {
-  opts = opts || {};
-  rt.view = view; rt.errors = {}; rt.banner = null; rt.trashConfirm = null; rt.actionToken++;
-  if (!opts.keepForm) rt.form = null;
-  if (view === 'list') { rt.editId = null; }
-  if (opts.resource) rt.resource = opts.resource;
-  if (view !== 'list') rt.filterCategory = null;
-  renderRuntime();
-}
 function startNew() {
   rt.view = 'new'; rt.resource = 'posts'; rt.errors = {}; rt.banner = null; rt.trashConfirm = null; rt.pendingAction = null; rt.actionToken++;
   rt.form = { id: null, title: '', body: '', category_id: '', published: false };
@@ -361,30 +352,71 @@ function startEdit(id) {
   const p = DB.posts.find(x => x.id === id); if (!p) return;
   rt.view = 'edit'; rt.resource = 'posts'; rt.editId = id; rt.errors = {}; rt.banner = null; rt.trashConfirm = null; rt.pendingAction = null; rt.actionToken++;
   rt.form = { id: p.id, title: p.title, body: p.body, category_id: String(p.category_id == null ? '' : p.category_id), published: !!p.published };
-  rt.startedTrashed = !!p.deleted_at;
   renderRuntime();
+}
+const SEARCH_WORD = /[\p{L}\p{N}\p{M}_]+/gu;
+const CJK_CHAR = /[\u1100-\u11ff\u3040-\u30ff\u3100-\u31bf\u31f0-\u31ff\u3400-\u4dbf\u4e00-\u9fff\uac00-\ud7af\uf900-\ufaff\uff66-\uff9f\u{20000}-\u{2fa1f}\u{30000}-\u{323af}]/u;
+function searchQuery(raw) {
+  const trimmed = String(raw || '').trim();
+  if (!trimmed) return { active: false, quoted: false, terms: [] };
+  const quoted = trimmed.length >= 2 && trimmed.startsWith('"') && trimmed.endsWith('"');
+  const inner = quoted ? trimmed.slice(1, -1) : trimmed;
+  const terms = (inner.match(SEARCH_WORD) || []).map(t => t.toLowerCase());
+  return { active: true, quoted, terms };
+}
+function hasCjk(s) { return CJK_CHAR.test(s); }
+function words(value) { return String(value || '').toLowerCase().match(SEARCH_WORD) || []; }
+function hasPhrase(tokens, terms) {
+  if (!terms.length || terms.length > tokens.length) return false;
+  for (let i = 0; i <= tokens.length - terms.length; i++) {
+    let ok = true;
+    for (let j = 0; j < terms.length; j++) if (tokens[i + j] !== terms[j]) { ok = false; break; }
+    if (ok) return true;
+  }
+  return false;
+}
+/* Mirrors native parse_search + SQLite search: unquoted terms are AND-joined;
+   Latin terms match token prefixes; CJK terms match substrings; a fully
+   double-quoted input is a phrase (adjacent tokens for Latin, substring for CJK). */
+function postMatch(p, q) {
+  if (!q.active) return { ok: true, score: 0 };
+  if (!q.terms.length) return { ok: false, score: 0 };
+  const title = String(p.title || '').toLowerCase(), body = String(p.body || '').toLowerCase();
+  const titleWords = words(title), bodyWords = words(body);
+  if (q.quoted) {
+    const phrase = q.terms.join(' ');
+    const cjk = q.terms.some(hasCjk);
+    const titleHit = cjk ? title.includes(phrase) : hasPhrase(titleWords, q.terms);
+    const bodyHit = cjk ? body.includes(phrase) : hasPhrase(bodyWords, q.terms);
+    return { ok: titleHit || bodyHit, score: (titleHit ? 4 : 0) + (bodyHit ? 1 : 0) };
+  }
+  let score = 0;
+  for (const term of q.terms) {
+    let titleHit, bodyHit;
+    if (hasCjk(term)) { titleHit = title.includes(term); bodyHit = body.includes(term); }
+    else {
+      titleHit = titleWords.some(w => w.startsWith(term));
+      bodyHit = bodyWords.some(w => w.startsWith(term));
+    }
+    if (!titleHit && !bodyHit) return { ok: false, score: 0 };
+    score += (titleHit ? 4 : 0) + (bodyHit ? 1 : 0);
+  }
+  return { ok: true, score };
 }
 function visiblePosts() {
   const base = rt.trash ? trashedPosts() : activePosts();
+  const q = searchQuery(rt.search);
   let rows = base.filter(p => {
     if (rt.filterCategory && p.category_id !== rt.filterCategory) return false;
-    if (!rt.search.trim()) return true;
-    const q = rt.search.trim().toLowerCase();
-    const terms = q.split(/\s+/).filter(Boolean);
-    let score = 0;
-    for (const t of terms) {
-      const tt = (p.title || '').toLowerCase(), bb = (p.body || '').toLowerCase();
-      const ct = tt.split(t).length - 1, cb = bb.split(t).length - 1;
-      score += ct * 4 + cb;
-    }
-    p._score = score;
-    return score > 0;
+    const m = postMatch(p, q);
+    p._score = m.score;
+    return m.ok;
   });
   if (rt.trash) {
     rows.sort((a,b) => String(b.deleted_at).localeCompare(String(a.deleted_at)) || b.id - a.id);
     return rows;
   }
-  if (rt.search.trim() && !rt.sort) {
+  if (q.terms.length && !rt.sort) {
     rows.sort((a,b) => (b._score - a._score) || (b.id - a.id));
     return rows;
   }
@@ -420,7 +452,7 @@ function listAreaHtml() {
   let html = '';
   if (!pageRows.length) {
     if (rt.trash) html += `<div class="rt-empty"><b>Trash is empty</b>Deleted posts appear here and can be restored or permanently purged.</div>`;
-    else if (rt.search.trim()) html += `<div class="rt-empty"><b>No posts match “${esc(rt.search.trim())}”</b>Try a different term. Search checks title (weight 4) and body (weight 1); 3+ character CJK substrings match directly.</div>`;
+    else if (rt.search.trim()) html += `<div class="rt-empty"><b>No posts match “${esc(rt.search.trim())}”</b>All words must match (AND). Latin words match token prefixes; wrap words in double quotes for a phrase; CJK words match substrings. Title has weight 4 and body weight 1.</div>`;
     else if (rt.filterCategory) html += `<div class="rt-empty"><b>No posts in this category</b>Clear the category filter to see all records.</div>`;
     else html += `<div class="rt-empty"><b>No records yet</b>Click New Post to create the first row.</div>`;
   } else if (rt.trash) {
@@ -449,6 +481,14 @@ function renderListInto() {
   const out = listAreaHtml();
   area.innerHTML = out.html;
   if (count) count.textContent = out.countText;
+}
+function runtimeSortNoteText() {
+  if (rt.trash || rt.sort) return '';
+  return searchQuery(rt.search).terms.length ? 'Relevance order: title ×4, body ×1' : '';
+}
+function updateRuntimeSortNote() {
+  const el = $('#rtSortNote'); if (!el) return;
+  const text = runtimeSortNoteText(); el.textContent = text; el.hidden = !text;
 }
 function renderRuntime() {
   $$('.rt-nav-btn').forEach(b => b.classList.toggle('active', b.dataset.resource === rt.resource));
@@ -480,17 +520,17 @@ function renderRuntime() {
     <div class="rt-head"><div><h1>${title}</h1></div><div class="rt-head-actions"><span class="rt-count" id="rtCount"></span>${rt.trash ? `<button type="button" class="rt-btn" data-act="toggle-trash">Back to records</button>` : `<button type="button" class="rt-btn ghost" data-act="toggle-trash">Trash (${trashedPosts().length})</button><button type="button" class="rt-btn primary" data-act="new">New Post</button>`}</div></div>
     <p class="rt-sub">${sub}</p>
     <div class="rt-toolbar">
-      <div class="rt-search"><span>⌕</span><input id="rtSearch" type="text" placeholder="${rt.trash ? 'Search trashed posts' : 'Search posts (title ×4, body ×1)'}" value="${esc(rt.search)}" autocomplete="off" spellcheck="false"></div>
+      <div class="rt-search"><span>⌕</span><input id="rtSearch" type="text" placeholder="${rt.trash ? 'Search trashed posts' : 'Search posts (AND, &quot;phrase&quot;, title ×4)'}" value="${esc(rt.search)}" autocomplete="off" spellcheck="false"></div>
       ${rt.filterCategory ? `<span class="rt-filter-tag">Category: ${esc(catName(rt.filterCategory))}<button type="button" data-act="clear-filter" aria-label="Clear category filter">×</button></span>` : ''}
-      ${rt.search.trim() && !rt.sort && !rt.trash ? `<span class="rt-sort-note">Relevance order: title ×4, body ×1</span>` : ''}
+      <span class="rt-sort-note" id="rtSortNote"${runtimeSortNoteText() ? '' : ' hidden'}>${esc(runtimeSortNoteText())}</span>
     </div>
     <div id="rtListArea"></div>
-    <p class="rt-help">${rt.trash ? 'Restore brings a row back to the active list. Delete forever needs a second click. Trashed rows still count as references.' : 'Click a column header to sort. Search is weighted: title matches rank above body matches; 3+ character CJK substrings match through the trigram path. Category values are joined from the related resource.'}</p>`;
+    <p class="rt-help">${rt.trash ? 'Restore brings a row back to the active list. Delete forever needs a second click. Trashed rows still count as references.' : 'Search joins words with AND and matches title (weight 4) above body (weight 1). Latin words match token prefixes; wrap words in double quotes for a phrase; CJK words match substrings. Click a column header to sort.'}</p>`;
   renderListInto();
   paintRtBanner();
   const search = $('#rtSearch');
   if (search) {
-    search.addEventListener('input', () => { rt.search = search.value; rt.page = 1; rt.trashConfirm = null; renderListInto(); });
+    search.addEventListener('input', () => { rt.search = search.value; rt.page = 1; rt.trashConfirm = null; renderListInto(); updateRuntimeSortNote(); });
   }
 }
 function fieldHtml(label, control, error) {
@@ -624,7 +664,7 @@ function handleRuntimeClick(e) {
     if (!rt.sort || rt.sort.key !== key) rt.sort = { key, dir: 'asc' };
     else if (rt.sort.dir === 'asc') rt.sort = { key, dir: 'desc' };
     else rt.sort = null;
-    rt.page = 1; rt.trashConfirm = null; renderListInto(); renderRuntimeSortNote(); return;
+    rt.page = 1; rt.trashConfirm = null; renderRuntime(); return;
   }
   if (act === 'prev-page') { rt.page = Math.max(1, rt.page - 1); renderRuntime(); return; }
   if (act === 'next-page') { rt.page++; renderRuntime(); return; }
@@ -644,13 +684,6 @@ function handleRuntimeClick(e) {
     DB.categories = DB.categories.filter(x => x.id !== id); rt.banner = { kind: 'green', text: `Deleted Category "${c.name}".` }; renderRuntime(); return;
   }
 }
-function renderRuntimeSortNote() {
-  const main = $('#rtMain'); if (!main) return;
-  // Re-render only the list area and refresh the relevance note by re-rendering the page header.
-  const scroll = main.scrollTop;
-  renderRuntime();
-  main.scrollTop = scroll;
-}
 function handleRuntimeInput(e) {
   const t = e.target;
   if (t && t.dataset && t.dataset.field && rt.form) {
@@ -663,6 +696,7 @@ function handleRuntimeInput(e) {
  * Studio data and state
  * ------------------------------------------------------------------ */
 let ST;
+let inspEdit = null;
 function defaultNodes(resource, kind) {
   const table = resource.table, name = resource.name;
   const fields = resource.fields.filter(f => !['created_at','updated_at','deleted_at','restored_at'].includes(f));
@@ -770,6 +804,7 @@ function inspectorHtml() {
 }
 function renderStudio() {
   const app = $('#studioApp'); if (!app) return;
+  inspEdit = null;
   const s = curScreen(); if (!s) return;
   const res = curResource();
   const screenOrder = Object.keys(ST.screens);
@@ -1032,7 +1067,9 @@ function handleStudioInput(e) {
   const t = e.target;
   if (t && t.dataset && t.dataset.prop) {
     const s = curScreen(); const n = s && s.nodes.find(x => x.id === ST.selected); if (!n) return;
-    pushHistory(s); n[t.dataset.prop] = t.value; touch(s);
+    const key = `${ST.screenId}\u0000${n.id}\u0000${t.dataset.prop}`;
+    if (!inspEdit || inspEdit.key !== key) { pushHistory(s); inspEdit = { key }; }
+    n[t.dataset.prop] = t.value; touch(s);
     const canvas = $('#stCanvas'); if (canvas) {
       const el = Array.from(canvas.querySelectorAll('.st-node')).find(x => x.dataset.id === n.id);
       if (el) { const inner = el.querySelector('.st-node-inner'); if (inner) inner.innerHTML = nodeInner(n); }
@@ -1097,7 +1134,7 @@ $$('.rt-nav-btn').forEach(b => b.addEventListener('click', () => {
 const studioApp = $('#studioApp');
 studioApp.addEventListener('click', handleStudioClick);
 studioApp.addEventListener('input', handleStudioInput);
-studioApp.addEventListener('change', handleStudioInput);
+studioApp.addEventListener('focusout', (e) => { if (e.target && e.target.dataset && e.target.dataset.prop) inspEdit = null; });
 $('#dialogRoot').addEventListener('click', handleDialogClick);
 $('#dialogRoot').addEventListener('input', handleDialogInput);
 $('#dialogRoot').addEventListener('keydown', handleDialogKey);
