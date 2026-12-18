@@ -1,0 +1,1127 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>railui — live interactive demo</title>
+<meta name="description" content="Interactive browser simulation of railui: native-style CRUD runtime with relations, validation, soft delete and trash, weighted search and CJK matching, plus a Studio grid editor with schema dialogs.">
+<link rel="canonical" href="https://bindles.github.io/railui/demo.html">
+<meta property="og:title" content="railui — live interactive demo">
+<meta property="og:description" content="Try the railui runtime and Studio in your browser: CRUD, relations, trash, weighted CJK search, grid drag/resize, and schema dialogs.">
+<meta property="og:url" content="https://bindles.github.io/railui/demo.html">
+<meta property="og:image" content="https://bindles.github.io/railui/img/railui-runtime-list.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#0f1722">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='16' fill='%2314212a'/%3E%3Crect x='8' y='9' width='16' height='3' rx='1.5' fill='%23f4f1e9'/%3E%3Crect x='8' y='15' width='10' height='3' rx='1.5' fill='%238fd0ad'/%3E%3Crect x='8' y='21' width='13' height='3' rx='1.5' fill='%23f4f1e9'/%3E%3C/svg%3E">
+<style>
+:root{--bg:#0d151e;--side:#111c27;--panel:#152230;--panel2:#192837;--line:#25384a;--line2:#314a61;--text:#dfe8ef;--muted:#8ba0b1;--dim:#647b8d;--cyan:#6bc5f5;--blue:#3f9bd6;--blue-deep:#2679b3;--green:#7bd3a4;--green-bg:#15342a;--red:#f08a84;--red-bg:#3b1d20;--amber:#ecc07a;--amber-bg:#3a2d1b;--mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;--sans:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{background:var(--bg);color:var(--text);font:13px/1.5 var(--sans);-webkit-font-smoothing:antialiased}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid var(--cyan);outline-offset:1px}
+.demo-page{max-width:1260px;margin:0 auto;padding:12px 16px 16px}
+.demo-top{display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px;margin-bottom:10px}
+.demo-brand{display:flex;align-items:center;gap:8px;font-weight:650;color:var(--text);font-size:14px}
+.demo-brand i{width:18px;height:18px;border-radius:5px;border:1.5px solid var(--cyan);display:block;position:relative}
+.demo-brand i:before{content:"";position:absolute;left:3px;top:3px;width:8px;height:2px;border-radius:1px;background:var(--cyan);box-shadow:0 4px 0 var(--green),0 -4px 0 var(--cyan)}
+.demo-brand small{font:500 9px var(--mono);color:var(--dim);letter-spacing:.06em;text-transform:uppercase}
+.demo-switch{display:flex;border:1px solid var(--line);border-radius:8px;overflow:hidden;background:var(--side)}
+.demo-switch button{border:0;background:transparent;color:var(--muted);padding:7px 14px;font-size:12px;font-weight:650}
+.demo-switch button.active{background:var(--blue-deep);color:#fff}
+.demo-hint{margin:0 0 0 auto;color:var(--dim);font:10px/1.4 var(--mono)}
+.demo-reset{border:1px solid var(--line);background:var(--side);color:var(--muted);border-radius:7px;padding:6px 10px;font-size:11px}
+.demo-reset:hover{color:var(--text);border-color:var(--line2)}
+.demo-foot{margin:10px 2px 0;color:var(--dim);font-size:11px;line-height:1.6}
+.demo-foot a{color:var(--muted)}
+.app-shell{background:var(--bg);border:1px solid var(--line);border-radius:12px;overflow:hidden;box-shadow:0 20px 50px rgba(0,0,0,.35);min-height:620px;display:flex;flex-direction:column}
+[hidden]{display:none!important}
+/* messages */
+.rt-banner{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;padding:9px 12px;border-radius:8px;margin-bottom:12px;font-size:12px;line-height:1.5;border:1px solid transparent}
+.rt-banner.green{background:var(--green-bg);border-color:#245840;color:var(--green)}
+.rt-banner.red{background:var(--red-bg);border-color:#6a3034;color:var(--red)}
+.rt-banner.blue{background:#132f42;border-color:#28526e;color:var(--cyan)}
+.rt-banner.amber{background:var(--amber-bg);border-color:#5a4728;color:var(--amber)}
+.rt-banner button{border:0;background:transparent;color:inherit;opacity:.7;font-size:15px;line-height:1;padding:0 2px}
+.rt-banner button:hover{opacity:1}
+/* runtime shell */
+.rt-wrap{display:grid;grid-template-columns:212px minmax(0,1fr);min-height:620px;flex:1}
+.rt-side{background:var(--side);border-right:1px solid var(--line);padding:16px 12px;display:flex;flex-direction:column;gap:14px}
+.rt-proj small{display:block;color:var(--dim);font:600 9px var(--mono);letter-spacing:.14em}
+.rt-proj b{display:block;font-size:18px;font-weight:650;margin-top:3px;letter-spacing:-.01em}
+.rt-nav{display:grid;gap:5px}
+.rt-nav button{display:flex;align-items:center;justify-content:space-between;border:0;background:transparent;color:var(--muted);text-align:left;padding:9px 10px;border-radius:8px;font-size:12.5px}
+.rt-nav button:hover{background:#182838;color:var(--text)}
+.rt-nav button.active{background:#1c3347;color:var(--cyan);font-weight:650}
+.rt-nav .cnt{font:600 10px var(--mono);color:var(--dim)}
+.rt-nav button.active .cnt{color:var(--cyan)}
+.rt-sidefoot{margin-top:auto;padding-top:12px;border-top:1px solid var(--line);color:var(--dim);font:10px/1.7 var(--mono)}
+.rt-sidefoot b{color:var(--muted);font-weight:600}
+.rt-reload{margin-top:9px;width:100%;border:1px solid var(--line);background:var(--panel);color:var(--muted);border-radius:7px;padding:7px 8px;font-size:10.5px;text-align:left}
+.rt-reload:hover{color:var(--text);border-color:var(--line2)}
+.rt-main{min-width:0;overflow:auto;padding:20px 24px 24px}
+.rt-crumb{color:var(--dim);font:600 10px var(--mono);letter-spacing:.08em;text-transform:uppercase;margin-bottom:5px}
+.rt-head{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;margin-bottom:4px}
+.rt-head h1{margin:0;font-size:21px;line-height:1.2;font-weight:650;letter-spacing:-.01em}
+.rt-sub{margin:6px 0 14px;color:var(--muted);font-size:12px;line-height:1.55}
+.rt-head-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:flex-end;padding-top:3px}
+.rt-count{color:var(--dim);font:10.5px var(--mono);white-space:nowrap}
+.rt-btn{border:1px solid var(--line2);background:var(--panel2);color:var(--text);border-radius:7px;padding:8px 12px;font-size:12px;font-weight:600;white-space:nowrap}
+.rt-btn:hover{border-color:var(--cyan);color:#fff}
+.rt-btn.primary{background:var(--blue-deep);border-color:#3b9bd3;color:#fff}
+.rt-btn.primary:hover{background:#2f88bf}
+.rt-btn.danger{border-color:#6a3034;color:var(--red);background:#2c181b}
+.rt-btn.danger:hover{background:#3d1f22}
+.rt-btn.ghost{background:transparent;border-color:var(--line);color:var(--muted)}
+.rt-btn.ghost:hover{color:var(--text)}
+.rt-btn.sm{padding:5px 8px;font-size:10.5px;font-weight:550}
+.rt-btn:disabled{opacity:.55;cursor:default}
+.rt-toolbar{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-bottom:12px}
+.rt-search{flex:1 1 240px;max-width:360px;display:flex;align-items:center;gap:7px;background:#0f1a25;border:1px solid var(--line);border-radius:8px;padding:0 10px}
+.rt-search input{flex:1;border:0;background:transparent;padding:9px 0;font-size:12px;min-width:0}
+.rt-search input::placeholder{color:var(--dim)}
+.rt-search input:focus{outline:none}
+.rt-search span{color:var(--dim);font-size:12px}
+.rt-filter-tag{display:inline-flex;align-items:center;gap:6px;background:#172b3c;border:1px solid #2d4d66;color:var(--cyan);border-radius:999px;padding:4px 9px;font-size:10.5px}
+.rt-filter-tag button{border:0;background:transparent;color:inherit;padding:0;font-size:12px}
+.rt-sort-note{color:var(--dim);font:10px/1.5 var(--mono)}
+.rt-tablewrap{border:1px solid var(--line);border-radius:10px;overflow:auto;background:#111c27}
+table.rt-table{width:100%;border-collapse:collapse;font-size:12px}
+.rt-table th{text-align:left;font-weight:550;color:var(--muted);background:#172533;border-bottom:1px solid var(--line);padding:0;white-space:nowrap}
+.rt-table th button{border:0;background:transparent;color:inherit;padding:9px 12px;width:100%;text-align:left;font-size:11px;display:flex;align-items:center;gap:5px}
+.rt-table th button:hover{color:var(--text)}
+.rt-table th button.sorted{color:var(--cyan)}
+.rt-table td{border-bottom:1px solid #1e2f40;padding:9px 12px;vertical-align:middle}
+.rt-table tr:last-child td{border-bottom:0}
+.rt-table tbody tr.click{cursor:pointer}
+.rt-table tbody tr.click:hover{background:#182b3b}
+.rt-table td.title{font-weight:550;color:var(--text);max-width:360px}
+.rt-table td.muted{color:var(--muted)}
+.rt-table td.actions{white-space:nowrap;text-align:right}
+.rt-table td.actions .rt-btn{margin-left:5px}
+.rt-table th.actions{text-align:right}
+.rt-table th.actions span{display:block;padding:9px 12px;font-size:11px}
+.badge-yes{color:var(--green);font-size:11px}
+.badge-no{color:var(--muted);font-size:11px}
+.rt-empty{padding:38px 20px;text-align:center;color:var(--muted);border:1px dashed var(--line);border-radius:10px}
+.rt-empty b{display:block;color:var(--text);font-size:14px;margin-bottom:5px;font-weight:550}
+.rt-help{margin:10px 0 0;color:var(--dim);font-size:11px;line-height:1.55}
+.rt-pager{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:10px;color:var(--dim);font-size:11px}
+.rt-pager .btns{display:flex;gap:6px}
+/* runtime form */
+.rt-form{max-width:660px;display:grid;gap:14px}
+.rt-field label{display:flex;align-items:baseline;justify-content:space-between;gap:8px;font-size:11.5px;color:var(--muted);margin-bottom:5px}
+.rt-field label .err{color:var(--red);font-size:10.5px}
+.rt-field input[type=text],.rt-field select,.rt-field textarea{width:100%;background:#0f1a25;border:1px solid var(--line);border-radius:8px;padding:9px 11px;font-size:12.5px;color:var(--text)}
+.rt-field textarea{min-height:106px;resize:vertical;line-height:1.6}
+.rt-field input:disabled,.rt-field select:disabled,.rt-field textarea:disabled{opacity:.6;cursor:not-allowed}
+.rt-field.haserror input,.rt-field.haserror select,.rt-field.haserror textarea{border-color:#804046}
+.rt-check{display:inline-flex;align-items:center;gap:8px;color:var(--text);font-size:12px;padding:3px 0}
+.rt-check input{accent-color:var(--cyan);width:15px;height:15px}
+.rt-form-actions{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:6px}
+.rt-form-note{color:var(--dim);font-size:11px;line-height:1.6;margin:0;max-width:440px}
+.rt-trash-banner{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;background:var(--amber-bg);border:1px solid #5a4728;color:var(--amber);border-radius:8px;padding:10px 12px;font-size:12px;margin-bottom:12px}
+.rt-kv{color:var(--dim);font:10px/1.7 var(--mono);margin-top:14px;border-top:1px solid var(--line);padding-top:10px}
+.rt-kv b{color:var(--muted);font-weight:500}
+.rt-inline-add{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:12px}
+.rt-inline-add input{background:#0f1a25;border:1px solid var(--line);border-radius:8px;padding:8px 10px;font-size:12px;min-width:190px}
+/* studio */
+.st-shell{background:#0d161f}
+.st-top{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:9px 12px;border-bottom:1px solid var(--line);background:var(--side)}
+.st-brand{font-weight:650;font-size:12.5px;display:flex;align-items:center;gap:7px;white-space:nowrap}
+.st-brand i{display:block;width:14px;height:14px;border:1.5px solid var(--green);border-radius:4px}
+.st-title{min-width:120px;flex:1;display:flex;align-items:baseline;gap:8px;overflow:hidden}
+.st-title b{font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.st-title span{color:var(--dim);font:10px var(--mono);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.st-tools{display:flex;align-items:center;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+.st-badge{font:600 9px var(--mono);letter-spacing:.07em;text-transform:uppercase;border-radius:5px;padding:4px 7px;border:1px solid #2a5a45;color:var(--green);background:#12291f}
+.st-badge.unsaved{border-color:#6d3438;color:var(--red);background:#311a1d}
+.st-btn{border:1px solid var(--line);background:var(--panel);color:var(--muted);border-radius:6px;padding:5px 8px;font-size:10.5px;font-weight:550;white-space:nowrap}
+.st-btn:hover{color:var(--text);border-color:var(--line2)}
+.st-btn.primary{background:var(--blue-deep);border-color:#3b9bd3;color:#fff}
+.st-btn.primary:hover{background:#2f88bf}
+.st-btn.dim{color:var(--dim)}
+.st-body{display:grid;grid-template-columns:214px minmax(0,1fr) 208px;min-height:540px;flex:1}
+.st-left{border-right:1px solid var(--line);background:#101b26;padding:12px 10px;overflow:auto;max-height:640px}
+.st-sec{margin-bottom:15px}
+.st-sec h4{margin:0 0 7px;color:var(--dim);font:600 9px var(--mono);letter-spacing:.12em;text-transform:uppercase}
+.st-row{display:flex;gap:5px;flex-wrap:wrap}
+.st-chip{border:1px solid var(--line);background:var(--panel);color:var(--muted);border-radius:6px;padding:4px 7px;font-size:10px;font-weight:550}
+.st-chip:hover{color:var(--text);border-color:var(--line2)}
+.st-chip.plus{color:var(--cyan);border-color:#28506b;background:#122636}
+.st-chip.grid{flex:1}
+.st-screen-btn{display:block;width:100%;text-align:left;border:1px solid transparent;background:transparent;border-radius:7px;padding:7px 8px;margin-bottom:3px}
+.st-screen-btn:hover{background:#162636}
+.st-screen-btn.active{background:#193249;border-color:#2a4d69}
+.st-screen-btn b{display:block;color:var(--text);font:550 11.5px var(--sans)}
+.st-screen-btn.active b{color:var(--cyan)}
+.st-screen-btn span{display:block;color:var(--dim);font-size:10px;margin-top:1px}
+.st-res{border:1px solid var(--line);border-radius:8px;background:var(--panel);padding:8px;margin-bottom:7px}
+.st-res-head{display:flex;flex-wrap:wrap;gap:5px;align-items:center;justify-content:space-between;margin-bottom:5px}
+.st-res-head b{font-size:10.5px;font-weight:600}
+.st-res-fields{color:var(--dim);font:9.5px/1.6 var(--mono);word-break:break-word}
+.st-palette{display:grid;grid-template-columns:1fr 1fr;gap:5px}
+.st-palette button{text-align:left;border:1px solid transparent;background:transparent;color:var(--muted);border-radius:6px;padding:6px 6px;font-size:11px}
+.st-palette button:hover{background:#162636;color:var(--text);border-color:var(--line)}
+.st-layer{display:flex;align-items:center;justify-content:space-between;gap:6px;width:100%;border:1px solid transparent;background:transparent;border-radius:6px;padding:5px 7px;text-align:left;color:var(--muted);font-size:10.5px}
+.st-layer:hover{background:#162636}
+.st-layer.active{background:#193249;border-color:#2a4d69;color:var(--cyan)}
+.st-layer span{font:9px var(--mono);color:var(--dim)}
+.st-center{display:flex;flex-direction:column;min-width:0;background:#0c151e}
+.st-canvas-bar{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:7px 12px;border-bottom:1px solid #1c2d3d;color:var(--dim);font:9.5px var(--mono)}
+.st-canvas-bar b{color:var(--muted);font-weight:500}
+.st-canvas-scroll{overflow:auto;flex:1;padding:10px}
+.st-canvas{position:relative;height:480px;min-width:360px;border:1px solid #1e3143;border-radius:6px;overflow:hidden;background-color:#0e1822;background-image:linear-gradient(to right,rgba(112,155,190,.09) 1px,transparent 1px),linear-gradient(to bottom,rgba(112,155,190,.09) 1px,transparent 1px);background-size:calc(100% / 24) 32px;user-select:none;touch-action:none}
+.st-node{position:absolute;border:1px solid #2a4157;background:#142332;color:var(--text);overflow:hidden;cursor:grab;box-sizing:border-box}
+.st-node:hover{border-color:#3c5c78}
+.st-node.sel{border:1.5px solid var(--cyan);box-shadow:0 0 0 1px rgba(107,197,245,.25);cursor:grab}
+.st-node-inner{width:100%;height:100%;display:flex;align-items:stretch;justify-content:stretch;overflow:hidden;pointer-events:none}
+.st-handle{position:absolute;right:-1px;bottom:-1px;width:12px;height:12px;background:var(--cyan);border:1.5px solid #0e1822;border-radius:3px;cursor:nwse-resize;z-index:3;touch-action:none}
+.nd-heading{display:flex;align-items:center;padding:0 8px;font-family:Charter,"Iowan Old Style",Georgia,serif;font-size:15px;font-weight:600;letter-spacing:-.01em;width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.nd-text{display:flex;align-items:center;padding:0 8px;color:var(--muted);font-size:10.5px;width:100%;line-height:1.35;overflow:hidden}
+.nd-button{display:flex;align-items:center;justify-content:center;width:100%;background:#1d5f8b;color:#fff;font-size:10.5px;font-weight:600;padding:0 5px;text-align:center;line-height:1.15;overflow:hidden}
+.st-node.sel .nd-button{background:#2474a8}
+.nd-search{display:flex;align-items:center;width:100%;background:#0f1a25;border:1px solid #2b4054;border-radius:4px;padding:0 7px;color:var(--dim);font-size:10px;overflow:hidden;white-space:nowrap}
+.nd-table{display:flex;flex-direction:column;width:100%;background:#122030;border:1px solid #294056;overflow:hidden}
+.nd-th{display:flex;border-bottom:1px solid #294056;background:#192b3d;color:var(--muted);font-size:9px;min-height:20px;flex:none}
+.nd-th span{flex:1;padding:4px 6px;border-right:1px solid #23384c;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.nd-th span:last-child{border-right:0}
+.nd-row{display:flex;flex:1;align-items:center;gap:7px;padding:0 7px;border-bottom:1px solid #1e3144}
+.nd-row:last-child{border-bottom:0}
+.nd-row i{display:block;height:5px;border-radius:3px;background:#2a4055}
+.nd-row i:first-child{flex:1.4}.nd-row i:nth-child(2){flex:.8}.nd-row i:nth-child(3){flex:.5}
+.nd-field{display:flex;flex-direction:column;gap:3px;width:100%;padding:3px 7px}
+.nd-label{font-size:9px;color:var(--dim);line-height:1.1}
+.nd-input{flex:1;background:#0f1a25;border:1px solid #2b4054;border-radius:4px;max-height:22px;min-height:12px}
+.nd-divider{display:flex;align-items:center;width:100%;padding:0 4px}
+.nd-divider:before{content:"";display:block;width:100%;height:1px;background:#2b4258}
+.st-inspector{border-left:1px solid var(--line);background:#101b26;padding:12px 11px;overflow:auto;max-height:640px}
+.st-inspector h4{margin:0 0 8px;color:var(--cyan);font:600 9px var(--mono);letter-spacing:.12em;text-transform:uppercase}
+.st-insp-head{color:var(--dim);font:9.5px/1.6 var(--mono);margin-bottom:9px;word-break:break-word}
+.st-insp-head b{color:var(--muted);font-weight:500}
+.st-insp-field{margin-bottom:9px}
+.st-insp-field label{display:block;color:var(--dim);font-size:9.5px;margin-bottom:4px}
+.st-insp-field input,.st-insp-field textarea{width:100%;background:#0f1a25;border:1px solid var(--line);border-radius:6px;padding:6px 8px;font-size:11px;color:var(--text)}
+.st-insp-field textarea{min-height:54px;resize:vertical}
+.st-insp-actions{display:flex;gap:5px;flex-wrap:wrap;margin-top:11px}
+.st-empty-insp{color:var(--dim);font-size:11px;line-height:1.65}
+.st-geo{color:var(--dim);font:9.5px/1.7 var(--mono);margin:9px 0}
+.st-geo b{color:var(--muted);font-weight:500}
+.st-status{display:flex;align-items:center;justify-content:space-between;gap:10px;border-top:1px solid var(--line);background:#0f1923;padding:6px 12px;color:var(--dim);font:9.5px var(--mono);flex-wrap:wrap}
+.st-status .msg{color:var(--muted)}
+.st-status .msg.err{color:var(--red)}
+.st-status .msg.ok{color:var(--green)}
+/* dialogs */
+.dlg-overlay{position:fixed;inset:0;background:rgba(4,9,14,.68);display:flex;align-items:center;justify-content:center;padding:18px;z-index:100}
+.dlg{width:min(480px,100%);max-height:calc(100vh - 36px);overflow:auto;background:#162330;border:1px solid #2d4358;border-radius:12px;padding:19px 20px 16px;box-shadow:0 28px 70px rgba(0,0,0,.5)}
+.dlg h3{margin:0;font-size:17px;font-weight:650;letter-spacing:-.01em}
+.dlg-desc{margin:7px 0 14px;color:var(--muted);font-size:11.5px;line-height:1.65}
+.dlg-field{margin-bottom:11px}
+.dlg-field label{display:block;color:var(--muted);font-size:10.5px;margin-bottom:4px}
+.dlg-field input{width:100%;background:#0f1a25;border:1px solid var(--line);border-radius:7px;padding:8px 10px;font-size:12px}
+.dlg-field small{display:block;color:var(--dim);font-size:10px;margin-top:5px;line-height:1.5}
+.dlg-row{display:flex;flex-wrap:wrap;gap:7px;align-items:center;margin:10px 0}
+.dlg-toggle{border:1px solid var(--line);background:var(--panel);color:var(--muted);border-radius:6px;padding:4px 8px;font-size:10.5px}
+.dlg-toggle.on{border-color:#3d7fa8;color:var(--cyan);background:#122b3d}
+.dlg-type{border:1px solid #3d7fa8;background:#122b3d;color:var(--cyan);border-radius:6px;padding:4px 8px;font-size:11px}
+.dlg-hint{color:var(--dim);font-size:10.5px;margin-left:5px}
+.dlg-error{background:var(--red-bg);border:1px solid #6a3034;color:var(--red);border-radius:7px;padding:8px 10px;font-size:11px;line-height:1.5;margin-bottom:10px}
+.dlg-actions{display:flex;justify-content:flex-end;gap:8px;flex-wrap:wrap;margin-top:14px}
+.dlg-choices{display:grid;gap:7px;margin-bottom:8px}
+.dlg-choice{width:100%;text-align:left;border:1px solid var(--line);background:#111e2a;border-radius:8px;padding:10px 11px;color:var(--text);font-size:12px;font-weight:550}
+.dlg-choice:hover{border-color:var(--cyan);background:#152a3b}
+.dlg-close{border:0;background:transparent;color:var(--muted);padding:7px 10px;font-size:11.5px}
+.dlg-close:hover{color:var(--text)}
+@media(max-width:980px){
+ .st-body{grid-template-columns:196px minmax(0,1fr) 190px}
+}
+@media(max-width:820px){
+ .rt-wrap{grid-template-columns:170px minmax(0,1fr)}
+ .rt-main{padding:16px 16px 20px}
+ .st-body{grid-template-columns:minmax(0,1fr)}
+ .st-left{border-right:0;border-bottom:1px solid var(--line);max-height:none;display:grid;grid-template-columns:1fr 1fr;gap:0 12px}
+ .st-inspector{border-left:0;border-top:1px solid var(--line);max-height:none}
+ .st-center{order:-1}
+ .demo-hint{display:none}
+}
+@media(max-width:600px){
+ .rt-wrap{grid-template-columns:1fr}
+ .rt-side{border-right:0;border-bottom:1px solid var(--line);flex-direction:row;flex-wrap:wrap;align-items:center;padding:10px 12px;gap:10px}
+ .rt-sidefoot{margin:0;padding:0;border:0}
+ .rt-reload{margin:0;width:auto}
+ .rt-proj small{display:none}
+ .rt-proj b{font-size:15px;margin:0}
+ .rt-nav{display:flex;flex-direction:row}
+ .rt-table td.title{max-width:160px}
+ .st-left{grid-template-columns:1fr}
+ .demo-page{padding:8px 8px 12px}
+}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<div class="demo-page">
+  <header class="demo-top">
+    <span class="demo-brand"><i></i>railui <small>live demo · browser simulation</small></span>
+    <div class="demo-switch" role="group" aria-label="Switch demo mode">
+      <button type="button" data-mode="runtime" class="active">Runtime</button>
+      <button type="button" data-mode="studio">Studio</button>
+    </div>
+    <p class="demo-hint">In-memory only · no files are written · resets on reload</p>
+    <button type="button" class="demo-reset" id="resetDemo">Reset demo</button>
+  </header>
+
+  <section class="app-shell" id="runtimeApp" aria-label="railui runtime simulation">
+    <div class="rt-wrap">
+      <aside class="rt-side">
+        <div class="rt-proj"><small>RAILUI</small><b>shop</b></div>
+        <nav class="rt-nav" aria-label="Resources">
+          <button type="button" class="rt-nav-btn active" data-resource="posts">Posts <span class="cnt" id="navCountPosts"></span></button>
+          <button type="button" class="rt-nav-btn" data-resource="categories">Categories <span class="cnt" id="navCountCategories"></span></button>
+        </nav>
+        <div class="rt-sidefoot">
+          <b>schema.json</b><br>soft_delete: true<br>2 resources · local SQLite
+          <button type="button" class="rt-reload" id="rtReloadBtn">↻ Simulate screen reload</button>
+        </div>
+      </aside>
+      <main class="rt-main" id="rtMain"></main>
+    </div>
+  </section>
+
+  <section class="app-shell st-shell" id="studioApp" aria-label="railui Studio simulation" hidden></section>
+
+  <p class="demo-foot">This page is a faithful browser simulation of the railui native app and Studio, built with plain HTML, CSS and JavaScript. The real app is Rust + GPUI + SQLite. <a href="../railui.html">Project page</a> · <a href="how-and-why.html">How &amp; why</a> · <a href="blog.html">Blog</a> · <a href="https://github.com/Bindles/railui">Source</a></p>
+</div>
+<div id="dialogRoot"></div>
+
+<script>
+(function(){
+'use strict';
+const $ = (s, r) => (r || document).querySelector(s);
+const $$ = (s, r) => Array.from((r || document).querySelectorAll(s));
+const esc = (v) => String(v == null ? '' : v).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');
+const clone = (o) => JSON.parse(JSON.stringify(o));
+const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
+const cap = (s) => s ? s.charAt(0).toUpperCase() + s.slice(1) : s;
+const fmtDate = (s) => s ? s.slice(0, 10) : '—';
+const PAGE_SIZE = 5;
+
+/* ------------------------------------------------------------------ *
+ * Runtime data and state
+ * ------------------------------------------------------------------ */
+let DB, rt;
+function seedRuntime() {
+  DB = {
+    categories: [
+      { id: 1, name: 'Engineering' },
+      { id: 2, name: 'Design' },
+      { id: 3, name: 'Product' }
+    ],
+    posts: [
+      { id: 1, title: 'Welcome to railui', body: 'Define a resource once and get a native CRUD app backed by local SQLite. List, new and edit screens are generated from the schema.', category_id: 1, published: true, created_at: '2026-12-14 09:10', updated_at: '2026-12-16 11:20', deleted_at: null, restored_at: null },
+      { id: 2, title: 'Relations that hold', body: 'Link a Post to a Category with references=Category and display=name. Writes reject missing targets and deletes refuse rows that are still referenced.', category_id: 1, published: true, created_at: '2026-12-15 10:05', updated_at: '2026-12-18 08:45', deleted_at: null, restored_at: null },
+      { id: 3, title: 'Soft delete and trash', body: 'Deleted rows move to the trash instead of vanishing. Restore them, or purge permanently with a second confirming click.', category_id: 1, published: false, created_at: '2026-12-15 14:30', updated_at: '2026-12-18 09:02', deleted_at: null, restored_at: null },
+      { id: 4, title: 'Designing the Studio grid', body: 'Layout nodes on a 24-column, 32 px row grid. Drag to move, resize from the corner, undo, save, and recover unsaved work.', category_id: 2, published: true, created_at: '2026-12-16 08:20', updated_at: '2026-12-18 09:35', deleted_at: null, restored_at: null },
+      { id: 5, title: 'CJK search notes', body: '設計 検索: a trigram index finds 3+ character CJK substrings. Short terms use a safe bound-parameter fallback scan.', category_id: 1, published: false, created_at: '2026-12-16 12:00', updated_at: '2026-12-18 10:10', deleted_at: null, restored_at: null },
+      { id: 6, title: 'Roadmap planning', body: 'Track tasks by phase, status and priority. Mark Done and Reopen run as async Rust actions with a repository connection.', category_id: 3, published: true, created_at: '2026-12-17 09:40', updated_at: '2026-12-18 10:25', deleted_at: null, restored_at: null },
+      { id: 7, title: 'Draft: launch checklist', body: 'Old launch checklist kept in the trash so it can be restored later.', category_id: 3, published: false, created_at: '2026-12-10 09:00', updated_at: '2026-12-17 15:10', deleted_at: '2026-12-17 15:10', restored_at: null },
+      { id: 8, title: 'Old pricing notes', body: 'Superseded pricing notes, trashed after the roadmap review.', category_id: 2, published: false, created_at: '2026-12-08 11:30', updated_at: '2026-12-17 16:02', deleted_at: '2026-12-17 16:02', restored_at: null }
+    ],
+    nextPostId: 9,
+    nextCategoryId: 4
+  };
+  rt = { resource: 'posts', view: 'list', editId: null, search: '', sort: null, page: 1, trash: false, errors: {}, banner: null, form: null, filterCategory: null, trashConfirm: null, actionToken: 0, pendingAction: null, startedTrashed: false };
+}
+function catName(id) { const c = DB.categories.find(c => c.id === id); return c ? c.name : '—'; }
+function activePosts() { return DB.posts.filter(p => !p.deleted_at); }
+function trashedPosts() { return DB.posts.filter(p => p.deleted_at); }
+function nowStamp() { const d = new Date(); const p = n => String(n).padStart(2,'0'); return `${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())} ${p(d.getHours())}:${p(d.getMinutes())}`; }
+function rtSetBanner(kind, text) { rt.banner = { kind, text }; paintRtBanner(); }
+function paintRtBanner() {
+  const el = $('#rtBanner'); if (!el) return;
+  if (!rt.banner) { el.innerHTML = ''; return; }
+  el.innerHTML = `<div class="rt-banner ${rt.banner.kind}" role="status">${esc(rt.banner.text)}<button type="button" data-act="dismiss-banner" aria-label="Dismiss">×</button></div>`;
+}
+function navTo(view, opts) {
+  opts = opts || {};
+  rt.view = view; rt.errors = {}; rt.banner = null; rt.trashConfirm = null; rt.actionToken++;
+  if (!opts.keepForm) rt.form = null;
+  if (view === 'list') { rt.editId = null; }
+  if (opts.resource) rt.resource = opts.resource;
+  if (view !== 'list') rt.filterCategory = null;
+  renderRuntime();
+}
+function startNew() {
+  rt.view = 'new'; rt.resource = 'posts'; rt.errors = {}; rt.banner = null; rt.trashConfirm = null; rt.pendingAction = null; rt.actionToken++;
+  rt.form = { id: null, title: '', body: '', category_id: '', published: false };
+  renderRuntime();
+}
+function startEdit(id) {
+  const p = DB.posts.find(x => x.id === id); if (!p) return;
+  rt.view = 'edit'; rt.resource = 'posts'; rt.editId = id; rt.errors = {}; rt.banner = null; rt.trashConfirm = null; rt.pendingAction = null; rt.actionToken++;
+  rt.form = { id: p.id, title: p.title, body: p.body, category_id: String(p.category_id == null ? '' : p.category_id), published: !!p.published };
+  rt.startedTrashed = !!p.deleted_at;
+  renderRuntime();
+}
+function visiblePosts() {
+  const base = rt.trash ? trashedPosts() : activePosts();
+  let rows = base.filter(p => {
+    if (rt.filterCategory && p.category_id !== rt.filterCategory) return false;
+    if (!rt.search.trim()) return true;
+    const q = rt.search.trim().toLowerCase();
+    const terms = q.split(/\s+/).filter(Boolean);
+    let score = 0;
+    for (const t of terms) {
+      const tt = (p.title || '').toLowerCase(), bb = (p.body || '').toLowerCase();
+      const ct = tt.split(t).length - 1, cb = bb.split(t).length - 1;
+      score += ct * 4 + cb;
+    }
+    p._score = score;
+    return score > 0;
+  });
+  if (rt.trash) {
+    rows.sort((a,b) => String(b.deleted_at).localeCompare(String(a.deleted_at)) || b.id - a.id);
+    return rows;
+  }
+  if (rt.search.trim() && !rt.sort) {
+    rows.sort((a,b) => (b._score - a._score) || (b.id - a.id));
+    return rows;
+  }
+  if (rt.sort) {
+    const { key, dir } = rt.sort; const mul = dir === 'asc' ? 1 : -1;
+    rows.sort((a,b) => {
+      let va, vb;
+      if (key === 'title') { va = a.title.toLowerCase(); vb = b.title.toLowerCase(); return va < vb ? -mul : va > vb ? mul : b.id - a.id; }
+      if (key === 'category') { va = catName(a.category_id); vb = catName(b.category_id); return va < vb ? -mul : va > vb ? mul : b.id - a.id; }
+      if (key === 'published') { va = a.published ? 1 : 0; vb = b.published ? 1 : 0; return (va - vb) * mul || (b.id - a.id); }
+      return b.id - a.id;
+    });
+  } else {
+    rows.sort((a,b) => b.id - a.id);
+  }
+  return rows;
+}
+function sortHeader(key, label) {
+  const on = rt.sort && rt.sort.key === key;
+  const arrow = on ? (rt.sort.dir === 'asc' ? '▲' : '▼') : '';
+  return `<button type="button" class="${on ? 'sorted' : ''}" data-act="sort" data-key="${key}">${label}${arrow ? ' '+arrow : ''}</button>`;
+}
+function listAreaHtml() {
+  const all = rt.trash ? trashedPosts() : activePosts();
+  const rows = visiblePosts();
+  const total = rows.length;
+  const pages = Math.max(1, Math.ceil(total / PAGE_SIZE));
+  rt.page = clamp(rt.page, 1, pages);
+  const pageRows = rows.slice((rt.page - 1) * PAGE_SIZE, rt.page * PAGE_SIZE);
+  const showTrashCount = rt.trash ? total : all.length;
+  let countText = rt.trash ? `${showTrashCount} in trash` : `${showTrashCount} record${showTrashCount === 1 ? '' : 's'}`;
+  if (rt.search.trim() && !rt.trash) countText = `${total} match${total === 1 ? '' : 'es'}`;
+  let html = '';
+  if (!pageRows.length) {
+    if (rt.trash) html += `<div class="rt-empty"><b>Trash is empty</b>Deleted posts appear here and can be restored or permanently purged.</div>`;
+    else if (rt.search.trim()) html += `<div class="rt-empty"><b>No posts match “${esc(rt.search.trim())}”</b>Try a different term. Search checks title (weight 4) and body (weight 1); 3+ character CJK substrings match directly.</div>`;
+    else if (rt.filterCategory) html += `<div class="rt-empty"><b>No posts in this category</b>Clear the category filter to see all records.</div>`;
+    else html += `<div class="rt-empty"><b>No records yet</b>Click New Post to create the first row.</div>`;
+  } else if (rt.trash) {
+    html += `<div class="rt-tablewrap"><table class="rt-table"><thead><tr><th><span style="display:block;padding:9px 12px;font-size:11px">Title</span></th><th><span style="display:block;padding:9px 12px;font-size:11px">Category</span></th><th><span style="display:block;padding:9px 12px;font-size:11px">Deleted</span></th><th class="actions"><span>Actions</span></th></tr></thead><tbody>`;
+    for (const p of pageRows) {
+      const confirm = rt.trashConfirm === p.id;
+      html += `<tr class="click" data-act="edit" data-id="${p.id}"><td class="title">${esc(p.title)}</td><td class="muted">${esc(catName(p.category_id))}</td><td class="muted">${esc(fmtDate(p.deleted_at))}</td><td class="actions"><button type="button" class="rt-btn sm" data-act="restore" data-id="${p.id}">Restore</button><button type="button" class="rt-btn sm danger" data-act="purge" data-id="${p.id}">${confirm ? 'Confirm purge' : 'Delete forever'}</button></td></tr>`;
+    }
+    html += `</tbody></table></div>`;
+  } else {
+    html += `<div class="rt-tablewrap"><table class="rt-table"><thead><tr><th>${sortHeader('title','Title')}</th><th>${sortHeader('category','Category')}</th><th>${sortHeader('published','Published')}</th></tr></thead><tbody>`;
+    for (const p of pageRows) {
+      html += `<tr class="click" data-act="edit" data-id="${p.id}"><td class="title">${esc(p.title)}</td><td class="muted">${esc(catName(p.category_id))}</td><td>${p.published ? '<span class="badge-yes">Yes</span>' : '<span class="badge-no">No</span>'}</td></tr>`;
+    }
+    html += `</tbody></table></div>`;
+  }
+  let pager = '';
+  if (pages > 1) {
+    pager = `<div class="rt-pager"><span>Page ${rt.page} of ${pages} · ${total} row${total === 1 ? '' : 's'}</span><div class="btns"><button type="button" class="rt-btn sm ghost" data-act="prev-page" ${rt.page <= 1 ? 'disabled' : ''}>← Prev</button><button type="button" class="rt-btn sm ghost" data-act="next-page" ${rt.page >= pages ? 'disabled' : ''}>Next →</button></div></div>`;
+  }
+  return { countText, html: html + pager };
+}
+function renderListInto() {
+  const area = $('#rtListArea'); const count = $('#rtCount');
+  if (!area) return;
+  const out = listAreaHtml();
+  area.innerHTML = out.html;
+  if (count) count.textContent = out.countText;
+}
+function renderRuntime() {
+  $$('.rt-nav-btn').forEach(b => b.classList.toggle('active', b.dataset.resource === rt.resource));
+  const navPosts = $('#navCountPosts'), navCats = $('#navCountCategories');
+  if (navPosts) navPosts.textContent = activePosts().length + ' / ' + trashedPosts().length;
+  if (navCats) navCats.textContent = DB.categories.length;
+  const main = $('#rtMain');
+  if (rt.resource === 'categories') {
+    renderCategories(main);
+    return;
+  }
+  const editing = rt.view === 'edit' ? DB.posts.find(p => p.id === rt.editId) : null;
+  if (rt.view === 'new' || (rt.view === 'edit' && editing && !editing.deleted_at && rt.form)) {
+    main.innerHTML = `<div id="rtBanner"></div>${formHtml(editing)}`;
+    paintRtBanner();
+    return;
+  }
+  if (rt.view === 'edit' && editing && editing.deleted_at && rt.form) {
+    main.innerHTML = `<div id="rtBanner"></div>${formHtml(editing, true)}`;
+    paintRtBanner();
+    return;
+  }
+  if (rt.view === 'edit' && !editing) { rt.view = 'list'; rt.editId = null; rt.form = null; }
+  const title = rt.trash ? 'Posts — Trash' : 'Posts';
+  const sub = rt.trash
+    ? 'Deleted rows stay here until restored or permanently purged. Rows still referenced by another resource cannot be removed if they block it.'
+    : 'Track launch posts for the shop example. Click a row to edit it, or a column header to sort.';
+  main.innerHTML = `<div id="rtBanner"></div>
+    <div class="rt-head"><div><h1>${title}</h1></div><div class="rt-head-actions"><span class="rt-count" id="rtCount"></span>${rt.trash ? `<button type="button" class="rt-btn" data-act="toggle-trash">Back to records</button>` : `<button type="button" class="rt-btn ghost" data-act="toggle-trash">Trash (${trashedPosts().length})</button><button type="button" class="rt-btn primary" data-act="new">New Post</button>`}</div></div>
+    <p class="rt-sub">${sub}</p>
+    <div class="rt-toolbar">
+      <div class="rt-search"><span>⌕</span><input id="rtSearch" type="text" placeholder="${rt.trash ? 'Search trashed posts' : 'Search posts (title ×4, body ×1)'}" value="${esc(rt.search)}" autocomplete="off" spellcheck="false"></div>
+      ${rt.filterCategory ? `<span class="rt-filter-tag">Category: ${esc(catName(rt.filterCategory))}<button type="button" data-act="clear-filter" aria-label="Clear category filter">×</button></span>` : ''}
+      ${rt.search.trim() && !rt.sort && !rt.trash ? `<span class="rt-sort-note">Relevance order: title ×4, body ×1</span>` : ''}
+    </div>
+    <div id="rtListArea"></div>
+    <p class="rt-help">${rt.trash ? 'Restore brings a row back to the active list. Delete forever needs a second click. Trashed rows still count as references.' : 'Click a column header to sort. Search is weighted: title matches rank above body matches; 3+ character CJK substrings match through the trigram path. Category values are joined from the related resource.'}</p>`;
+  renderListInto();
+  paintRtBanner();
+  const search = $('#rtSearch');
+  if (search) {
+    search.addEventListener('input', () => { rt.search = search.value; rt.page = 1; rt.trashConfirm = null; renderListInto(); });
+  }
+}
+function fieldHtml(label, control, error) {
+  return `<div class="rt-field ${error ? 'haserror' : ''}"><label><span>${label}</span>${error ? `<span class="err">${esc(error)}</span>` : ''}</label>${control}</div>`;
+}
+function formHtml(post, trashed) {
+  const f = rt.form || {}; const err = rt.errors || {};
+  const disabled = trashed ? 'disabled' : '';
+  const isEdit = !!post;
+  const heading = isEdit ? (trashed ? 'Edit Post — Trash' : 'Edit Post') : 'New Post';
+  const titleCtl = `<input type="text" data-field="title" value="${esc(f.title || '')}" placeholder="Title" ${disabled}>`;
+  const bodyCtl = `<textarea data-field="body" placeholder="Body" ${disabled}>${esc(f.body || '')}</textarea>`;
+  const opts = `<option value="">— choose a category —</option>` + DB.categories.map(c => `<option value="${c.id}" ${String(f.category_id) === String(c.id) ? 'selected' : ''}>${esc(c.name)}</option>`).join('');
+  const catCtl = `<select data-field="category_id" ${disabled}>${opts}</select>`;
+  const pubCtl = `<label class="rt-check"><input type="checkbox" data-field="published" ${f.published ? 'checked' : ''} ${disabled}> Published</label>`;
+  let bannerArea = '';
+  if (trashed) {
+    bannerArea = `<div class="rt-trash-banner"><span>This record is in the trash. Restore it before editing.</span><span><button type="button" class="rt-btn sm" data-act="restore" data-id="${post.id}">Restore</button> <button type="button" class="rt-btn sm danger" data-act="purge-form" data-id="${post.id}">${rt.trashConfirm === post.id ? 'Confirm permanent delete' : 'Delete forever'}</button></span></div>`;
+  }
+  let actions = '';
+  if (trashed) {
+    actions = `<button type="button" class="rt-btn" data-act="back">Back</button>`;
+  } else if (isEdit) {
+    const dupLabel = rt.pendingAction === 'duplicate' ? 'Running Duplicate…' : 'Duplicate';
+    actions = `<button type="button" class="rt-btn primary" data-act="save">Save</button><button type="button" class="rt-btn" data-act="duplicate" ${rt.pendingAction === 'duplicate' ? 'disabled' : ''}>${dupLabel}</button><button type="button" class="rt-btn danger" data-act="delete" data-id="${post.id}">Delete</button><button type="button" class="rt-btn ghost" data-act="back">Back</button>`;
+  } else {
+    actions = `<button type="button" class="rt-btn primary" data-act="save">Save</button><button type="button" class="rt-btn ghost" data-act="back">Back</button>`;
+  }
+  const note = isEdit ? 'Duplicate is an async action: it runs off the UI thread and its result is ignored if you navigate away first. Delete moves this row to the trash.' : 'Required fields need a value before Save. Published defaults to false from the schema.';
+  return `<div class="rt-head"><div><div class="rt-crumb">${isEdit ? 'posts.edit' : 'posts.new'}</div><h1>${heading}</h1></div></div>
+    <p class="rt-sub">${isEdit ? 'Loaded from local SQLite through the generated repository.' : 'Generated from schema.json with defaults and validation.'}</p>
+    ${bannerArea}
+    <div class="rt-form">
+      ${fieldHtml('Title', titleCtl, err.title)}
+      ${fieldHtml('Body', bodyCtl, err.body)}
+      ${fieldHtml('Category', catCtl, err.category_id)}
+      ${fieldHtml('Published', pubCtl, err.published)}
+      <div class="rt-form-actions">${actions}</div>
+      <p class="rt-form-note">${note}</p>
+    </div>
+    ${isEdit ? `<div class="rt-kv"><b>id</b> ${post.id} &nbsp;·&nbsp; <b>created_at</b> ${esc(post.created_at || '—')} &nbsp;·&nbsp; <b>updated_at</b> ${esc(post.updated_at || '—')}${post.restored_at ? ` &nbsp;·&nbsp; <b>restored_at</b> ${esc(post.restored_at)}` : ''}</div>` : ''}`;
+}
+function renderCategories(main) {
+  const rows = DB.categories.map(c => {
+    const refs = DB.posts.filter(p => p.category_id === c.id);
+    const activeRefs = refs.filter(p => !p.deleted_at).length, trashRefs = refs.length - activeRefs;
+    return `<tr><td class="title">${esc(c.name)}</td><td class="muted">${activeRefs} active${trashRefs ? ` · ${trashRefs} trashed` : ''}</td><td class="actions"><button type="button" class="rt-btn sm" data-act="filter-category" data-id="${c.id}">View posts</button><button type="button" class="rt-btn sm danger" data-act="delete-category" data-id="${c.id}">Delete</button></td></tr>`;
+  }).join('');
+  main.innerHTML = `<div id="rtBanner"></div>
+    <div class="rt-head"><div><h1>Categories</h1></div><div class="rt-head-actions"><span class="rt-count">${DB.categories.length} records</span></div></div>
+    <p class="rt-sub">The target side of the Post → Category relation. Deleting a category that any post references is refused with ReferenceInUse, even if the post is in the trash.</p>
+    <div class="rt-inline-add"><input type="text" id="newCatName" placeholder="New category name" autocomplete="off" maxlength="40"><button type="button" class="rt-btn primary" data-act="add-category">Add category</button></div>
+    <div class="rt-tablewrap"><table class="rt-table"><thead><tr><th><span style="display:block;padding:9px 12px;font-size:11px">Name</span></th><th><span style="display:block;padding:9px 12px;font-size:11px">Referenced by posts</span></th><th class="actions"><span>Actions</span></th></tr></thead><tbody>${rows}</tbody></table></div>
+    <p class="rt-help">Try deleting Engineering: it is referenced by five posts (including a trashed one), so the delete is refused. A new category named “Ops” can be added and deleted freely until something references it.</p>`;
+  paintRtBanner();
+}
+function rtValidate() {
+  const err = {}; const f = rt.form || {};
+  if (!String(f.title || '').trim()) err.title = 'Title is required';
+  if (!String(f.category_id || '').trim()) err.category_id = 'Category is required';
+  else if (!DB.categories.some(c => String(c.id) === String(f.category_id))) err.category_id = 'MissingReference: category not found';
+  rt.errors = err;
+  return Object.keys(err).length === 0;
+}
+function rtSave() {
+  if (!rtValidate()) { rt.banner = { kind: 'red', text: 'Please fix the highlighted fields.' }; renderRuntime(); return; }
+  rt.actionToken++; rt.pendingAction = null;
+  const f = rt.form; const p = f.id ? DB.posts.find(x => x.id === f.id) : null;
+  if (p) {
+    p.title = f.title.trim(); p.body = f.body || ''; p.category_id = Number(f.category_id); p.published = !!f.published; p.updated_at = nowStamp();
+    rt.view = 'list'; rt.editId = null; rt.form = null; rt.errors = {}; rt.banner = { kind: 'green', text: 'Saved.' }; rt.page = 1;
+  } else {
+    const row = { id: DB.nextPostId++, title: f.title.trim(), body: f.body || '', category_id: Number(f.category_id), published: !!f.published, created_at: nowStamp(), updated_at: nowStamp(), deleted_at: null, restored_at: null };
+    DB.posts.push(row); rt.view = 'list'; rt.editId = null; rt.form = null; rt.errors = {}; rt.banner = { kind: 'green', text: `Saved Post #${row.id}.` }; rt.page = 1; rt.sort = null;
+  }
+  renderRuntime();
+}
+function rtSoftDelete(id) {
+  const p = DB.posts.find(x => x.id === id); if (!p) return;
+  if (p.deleted_at) return;
+  p.deleted_at = nowStamp(); p.updated_at = p.deleted_at;
+  rt.actionToken++; rt.pendingAction = null;
+  rt.view = 'list'; rt.editId = null; rt.form = null; rt.errors = {}; rt.banner = { kind: 'green', text: 'Moved to trash.' }; rt.page = 1;
+  renderRuntime();
+}
+function rtRestore(id, goList) {
+  const p = DB.posts.find(x => x.id === id); if (!p || !p.deleted_at) return;
+  p.deleted_at = null; p.restored_at = nowStamp(); p.updated_at = p.restored_at;
+  rt.errors = {}; rt.trashConfirm = null; rt.pendingAction = null; rt.actionToken++;
+  if (goList === false) { rt.form = { id: p.id, title: p.title, body: p.body, category_id: String(p.category_id), published: !!p.published }; rt.banner = { kind: 'green', text: 'Restored.' }; }
+  else { rt.view = 'list'; rt.editId = null; rt.form = null; rt.banner = { kind: 'green', text: 'Restored.' }; rt.page = 1; }
+  renderRuntime();
+}
+function rtPurge(id, fromList) {
+  const p = DB.posts.find(x => x.id === id); if (!p) return;
+  if (rt.trashConfirm !== id) { rt.trashConfirm = id; rt.banner = { kind: 'amber', text: 'Click again to delete permanently.' }; renderRuntime(); return; }
+  DB.posts = DB.posts.filter(x => x.id !== id); rt.trashConfirm = null; rt.banner = { kind: 'green', text: 'Deleted permanently.' };
+  if (fromList === false) { rt.view = 'list'; rt.trash = true; rt.editId = null; rt.form = null; rt.page = 1; }
+  renderRuntime();
+}
+function rtDuplicate() {
+  if (rt.pendingAction) return;
+  const origId = rt.editId; const f = rt.form; if (!f || !origId) return;
+  const src = DB.posts.find(x => x.id === origId); if (!src) return;
+  const token = ++rt.actionToken;
+  rt.pendingAction = 'duplicate'; rt.banner = { kind: 'blue', text: 'Running Duplicate…' }; renderRuntime();
+  setTimeout(() => {
+    if (rt.actionToken !== token || rt.view !== 'edit' || rt.editId !== origId) return; // stale result ignored
+    const copy = { id: DB.nextPostId++, title: src.title + ' (copy)', body: src.body, category_id: src.category_id, published: false, created_at: nowStamp(), updated_at: nowStamp(), deleted_at: null, restored_at: null };
+    DB.posts.push(copy);
+    rt.pendingAction = null; rt.editId = copy.id; rt.form = { id: copy.id, title: copy.title, body: copy.body, category_id: String(copy.category_id), published: false };
+    rt.banner = { kind: 'green', text: `Duplicated as Post #${copy.id}.` };
+    renderRuntime();
+  }, 650);
+}
+function handleRuntimeClick(e) {
+  const b = e.target.closest('[data-act]'); if (!b) return;
+  const act = b.dataset.act; const id = Number(b.dataset.id);
+  if (act === 'dismiss-banner') { rt.banner = null; paintRtBanner(); return; }
+  if (act === 'new') { startNew(); return; }
+  if (act === 'back') { rt.view = 'list'; rt.editId = null; rt.form = null; rt.errors = {}; rt.banner = null; rt.pendingAction = null; rt.actionToken++; renderRuntime(); return; }
+  if (act === 'save') { rtSave(); return; }
+  if (act === 'duplicate') { rtDuplicate(); return; }
+  if (act === 'delete') { if (rt.editId) rtSoftDelete(rt.editId); return; }
+  if (act === 'restore') { rtRestore(id, rt.view === 'list' ? true : false); return; }
+  if (act === 'purge') { rtPurge(id, true); return; }
+  if (act === 'purge-form') { rtPurge(id, false); return; }
+  if (act === 'edit') { if (e.target.closest('button')) return; startEdit(id); return; }
+  if (act === 'sort') {
+    const key = b.dataset.key;
+    if (!rt.sort || rt.sort.key !== key) rt.sort = { key, dir: 'asc' };
+    else if (rt.sort.dir === 'asc') rt.sort = { key, dir: 'desc' };
+    else rt.sort = null;
+    rt.page = 1; rt.trashConfirm = null; renderListInto(); renderRuntimeSortNote(); return;
+  }
+  if (act === 'prev-page') { rt.page = Math.max(1, rt.page - 1); renderRuntime(); return; }
+  if (act === 'next-page') { rt.page++; renderRuntime(); return; }
+  if (act === 'toggle-trash') { rt.trash = !rt.trash; rt.page = 1; rt.banner = null; rt.trashConfirm = null; rt.sort = null; rt.search = ''; renderRuntime(); return; }
+  if (act === 'clear-filter') { rt.filterCategory = null; rt.page = 1; renderRuntime(); return; }
+  if (act === 'filter-category') { rt.resource = 'posts'; rt.filterCategory = id; rt.view = 'list'; rt.trash = false; rt.page = 1; rt.sort = null; rt.search = ''; rt.banner = null; renderRuntime(); return; }
+  if (act === 'add-category') {
+    const input = $('#newCatName'); const name = input ? input.value.trim() : '';
+    if (!name) { rtSetBanner('red', 'Name is required.'); return; }
+    if (DB.categories.some(c => c.name.toLowerCase() === name.toLowerCase())) { rtSetBanner('red', 'Name must be unique. "Name" is already taken.'); return; }
+    DB.categories.push({ id: DB.nextCategoryId++, name }); rt.banner = { kind: 'green', text: `Created Category "${name}".` }; renderRuntime(); return;
+  }
+  if (act === 'delete-category') {
+    const c = DB.categories.find(x => x.id === id); if (!c) return;
+    const refs = DB.posts.filter(p => p.category_id === id);
+    if (refs.length) { rtSetBanner('red', `ReferenceInUse: cannot delete "${c.name}" — ${refs.length} post${refs.length === 1 ? '' : 's'} still reference it.`); return; }
+    DB.categories = DB.categories.filter(x => x.id !== id); rt.banner = { kind: 'green', text: `Deleted Category "${c.name}".` }; renderRuntime(); return;
+  }
+}
+function renderRuntimeSortNote() {
+  const main = $('#rtMain'); if (!main) return;
+  // Re-render only the list area and refresh the relevance note by re-rendering the page header.
+  const scroll = main.scrollTop;
+  renderRuntime();
+  main.scrollTop = scroll;
+}
+function handleRuntimeInput(e) {
+  const t = e.target;
+  if (t && t.dataset && t.dataset.field && rt.form) {
+    if (t.type === 'checkbox') rt.form[t.dataset.field] = t.checked;
+    else rt.form[t.dataset.field] = t.value;
+  }
+}
+
+/* ------------------------------------------------------------------ *
+ * Studio data and state
+ * ------------------------------------------------------------------ */
+let ST;
+function defaultNodes(resource, kind) {
+  const table = resource.table, name = resource.name;
+  const fields = resource.fields.filter(f => !['created_at','updated_at','deleted_at','restored_at'].includes(f));
+  if (kind === 'list') {
+    return [
+      { id: `${table}-search`, kind: 'search', col: 0, row: 0, w: 9, h: 2, placeholder: `Search ${table}` },
+      { id: `${table}-new`, kind: 'button', col: 19, row: 0, w: 4, h: 2, label: `New ${name}` },
+      { id: `${table}-table`, kind: 'table', col: 0, row: 4, w: 22, h: 8, columns: fields.slice(0,3).join(', ') || 'id' }
+    ];
+  }
+  const isEdit = kind === 'edit';
+  const nodes = [{ id: `${table}-heading`, kind: 'heading', col: 0, row: 0, w: 8, h: 1, text: isEdit ? `Edit ${name}` : `New ${name}` }];
+  fields.slice(0, 4).forEach((f, i) => {
+    nodes.push({ id: `${table}-field-${f}`, kind: 'field', col: 0, row: 2 + i * 3, w: 11, h: 2, label: cap(f.replace(/_/g, ' ')) });
+  });
+  const rowAfter = clamp(2 + Math.max(1, Math.min(fields.length, 4)) * 3, 2, 13);
+  nodes.push({ id: `${table}-save`, kind: 'button', col: 0, row: rowAfter, w: 3, h: 2, label: 'Save' });
+  if (isEdit) nodes.push({ id: `${table}-delete`, kind: 'button', col: 4, row: rowAfter, w: 3, h: 2, label: 'Delete' });
+  nodes.push({ id: `${table}-back`, kind: 'button', col: isEdit ? 8 : 4, row: rowAfter, w: 3, h: 2, label: 'Back' });
+  return nodes;
+}
+function makeScreen(resource, kind, id, title, nodes) {
+  const ns = nodes || defaultNodes(resource, kind);
+  return { resource: resource.name, table: resource.table, kind, title: title || (kind === 'edit' ? `Edit ${resource.name}` : kind === 'new' ? `New ${resource.name}` : resource.table), nodes: clone(ns), saved: clone(ns), past: [], future: [], dirty: false };
+}
+function seedStudio() {
+  const post = { name: 'Post', table: 'posts', fields: ['title', 'body', 'category', 'published'], soft_delete: true };
+  const cat = { name: 'Category', table: 'categories', fields: ['name'], soft_delete: false };
+  const listNodes = [
+    { id: 'search-1', kind: 'search', col: 0, row: 0, w: 9, h: 2, placeholder: 'Search posts' },
+    { id: 'new-1', kind: 'button', col: 19, row: 0, w: 4, h: 2, label: 'New Post' },
+    { id: 'table-1', kind: 'table', col: 0, row: 4, w: 22, h: 8, columns: 'title, category, published' }
+  ];
+  const editNodes = [
+    { id: 'heading-1', kind: 'heading', col: 0, row: 0, w: 8, h: 1, text: 'Edit Post' },
+    { id: 'field-title', kind: 'field', col: 0, row: 2, w: 11, h: 2, label: 'Title' },
+    { id: 'field-body', kind: 'field', col: 0, row: 5, w: 11, h: 4, label: 'Body' },
+    { id: 'field-published', kind: 'field', col: 13, row: 2, w: 6, h: 2, label: 'Published' },
+    { id: 'btn-save', kind: 'button', col: 0, row: 10, w: 3, h: 2, label: 'Save' },
+    { id: 'btn-duplicate', kind: 'button', col: 4, row: 10, w: 4, h: 2, label: 'Duplicate' },
+    { id: 'btn-delete', kind: 'button', col: 9, row: 10, w: 3, h: 2, label: 'Delete' },
+    { id: 'btn-back', kind: 'button', col: 13, row: 10, w: 3, h: 2, label: 'Back' }
+  ];
+  const newNodes = editNodes.filter(n => n.id !== 'btn-duplicate' && n.id !== 'btn-delete').map(n => n.id === 'heading-1' ? Object.assign({}, n, { text: 'New Post' }) : n.id === 'btn-back' ? Object.assign({}, n, { col: 4 }) : n);
+  ST = {
+    mode: 'runtime', screenId: 'posts.list', selected: null, dialog: null, status: 'Saved.', statusKind: 'ok', uid: 1,
+    resources: [post, cat],
+    screens: {
+      'posts.list': makeScreen(post, 'list', 'posts.list', 'Posts', listNodes),
+      'posts.edit': makeScreen(post, 'edit', 'posts.edit', 'Edit Post', editNodes),
+      'posts.new': makeScreen(post, 'new', 'posts.new', 'New Post', newNodes)
+    }
+  };
+  ST.mode = 'studio';
+}
+function pluralizeTable(name) {
+  const w = name.toLowerCase();
+  if (/[^aeiou]y$/.test(w)) return w.slice(0, -1) + 'ies';
+  if (/(s|x|z|ch|sh)$/.test(w)) return w + 'es';
+  return w + 's';
+}
+function curScreen() { return ST.screens[ST.screenId]; }
+function curResource() { const s = curScreen(); if (!s) return ST.resources[0]; return ST.resources.find(r => r.table === s.table) || ST.resources.find(r => r.name === s.resource) || ST.resources[0]; }
+function nodeMin(kind) { switch (kind) { case 'heading': return { w: 3, h: 1 }; case 'text': return { w: 3, h: 1 }; case 'button': return { w: 2, h: 2 }; case 'search': return { w: 4, h: 2 }; case 'table': return { w: 6, h: 3 }; case 'field': return { w: 4, h: 2 }; case 'divider': return { w: 2, h: 1 }; default: return { w: 2, h: 1 }; } }
+function touch(s) { s.dirty = JSON.stringify(s.nodes) !== JSON.stringify(s.saved); }
+function pushHistory(s) { s.past.push(clone(s.nodes)); s.future = []; }
+function markLiveDirty() {
+  const s = curScreen(); if (!s) return; touch(s);
+  ST.status = s.dirty ? 'Unsaved changes.' : 'Saved.'; ST.statusKind = s.dirty ? '' : 'ok';
+  const badge = $('#stBadge'); if (badge) { badge.textContent = s.dirty ? 'Unsaved' : 'Saved'; badge.classList.toggle('unsaved', s.dirty); }
+  const st = $('#stStatus'); if (st) { st.textContent = ST.status; st.className = 'msg ' + (ST.statusKind || ''); }
+}
+function nodeStyle(n) { return `left:${(n.col * 100 / 24).toFixed(4)}%;top:${n.row * 32}px;width:${(n.w * 100 / 24).toFixed(4)}%;height:${n.h * 32}px`; }
+function nodeInner(n) {
+  switch (n.kind) {
+    case 'heading': return `<div class="nd-heading">${esc(n.text || 'Heading')}</div>`;
+    case 'text': return `<div class="nd-text">${esc(n.text || 'Text block')}</div>`;
+    case 'button': return `<div class="nd-button">${esc(n.label || 'Button')}</div>`;
+    case 'search': return `<div class="nd-search">⌕ ${esc(n.placeholder || 'Search')}</div>`;
+    case 'divider': return `<div class="nd-divider"></div>`;
+    case 'field': return `<div class="nd-field"><span class="nd-label">${esc(n.label || 'Field')}</span><span class="nd-input"></span></div>`;
+    case 'table': {
+      const cols = String(n.columns || 'column').split(',').map(s => s.trim()).filter(Boolean).slice(0, 4);
+      const rows = [0,1,2,3].map(() => `<div class="nd-row"><i></i><i></i><i></i></div>`).join('');
+      return `<div class="nd-table"><div class="nd-th">${cols.map(c => `<span>${esc(c)}</span>`).join('')}</div>${rows}</div>`;
+    }
+    default: return `<div class="nd-text">${esc(n.kind)}</div>`;
+  }
+}
+function nodeHtml(n, selected) {
+  return `<div class="st-node ${selected ? 'sel' : ''}" data-id="${esc(n.id)}" style="${nodeStyle(n)}"><div class="st-node-inner">${nodeInner(n)}</div>${selected ? '<span class="st-handle" data-handle="se" title="Drag to resize"></span>' : ''}</div>`;
+}
+function inspectorHtml() {
+  const s = curScreen(); const n = s && s.nodes.find(x => x.id === ST.selected);
+  if (!n) return `<h4>Inspector</h4><p class="st-empty-insp">Select a node on the canvas to edit its properties. Drag a node to move it on the grid. Drag the cyan corner handle to resize.</p><p class="st-empty-insp" style="margin-top:10px">The Schema panel creates screens, adds resources and fields, and renames tables through the same code generator as the CLI.</p>`;
+  let field = '';
+  if (n.kind === 'search') field = `<div class="st-insp-field"><label>Placeholder</label><input type="text" data-prop="placeholder" value="${esc(n.placeholder || '')}"></div>`;
+  else if (n.kind === 'button') field = `<div class="st-insp-field"><label>Label</label><input type="text" data-prop="label" value="${esc(n.label || '')}"></div>`;
+  else if (n.kind === 'table') field = `<div class="st-insp-field"><label>Columns (comma-separated)</label><input type="text" data-prop="columns" value="${esc(n.columns || '')}"></div>`;
+  else if (n.kind === 'heading') field = `<div class="st-insp-field"><label>Text</label><input type="text" data-prop="text" value="${esc(n.text || '')}"></div>`;
+  else if (n.kind === 'text') field = `<div class="st-insp-field"><label>Text</label><textarea data-prop="text">${esc(n.text || '')}</textarea></div>`;
+  else if (n.kind === 'field') field = `<div class="st-insp-field"><label>Label</label><input type="text" data-prop="label" value="${esc(n.label || '')}"></div>`;
+  else field = `<p class="st-empty-insp">This node has no editable properties in the simulation.</p>`;
+  return `<h4>Inspector</h4><div class="st-insp-head"><b>${esc(cap(n.kind))} · ${esc(n.id)}</b><br>Table · ${esc(curResource().table)}</div>${field}<div class="st-geo"><b>grid</b> col ${n.col + 1} · row ${n.row + 1} &nbsp; <b>size</b> ${n.w} × ${n.h}</div><div class="st-insp-actions"><button type="button" class="st-btn" data-st-act="duplicate-node">Duplicate</button><button type="button" class="st-btn" data-st-act="delete-node" style="border-color:#63353a;color:var(--red)">Delete</button></div>`;
+}
+function renderStudio() {
+  const app = $('#studioApp'); if (!app) return;
+  const s = curScreen(); if (!s) return;
+  const res = curResource();
+  const screenOrder = Object.keys(ST.screens);
+  const layers = s.nodes.map(n => `<button type="button" class="st-layer ${n.id === ST.selected ? 'active' : ''}" data-st-act="select-node" data-id="${esc(n.id)}"><span style="color:inherit">${esc(n.kind)} · ${esc(n.label || n.placeholder || n.text || n.columns || n.id)}</span><span>${esc(n.id)}</span></button>`).join('');
+  const resHtml = ST.resources.map(r => `<div class="st-res"><div class="st-res-head"><b>${esc(r.name)} (${esc(r.table)})</b><span class="st-row"><button type="button" class="st-chip" data-st-act="add-field" data-res="${esc(r.name)}">+ Field</button><button type="button" class="st-chip" data-st-act="rename-table" data-res="${esc(r.name)}">Rename table</button></span></div><div class="st-res-fields">${esc(r.fields.join(', '))}${r.soft_delete ? ' · soft_delete' : ''}</div></div>`).join('');
+  const screensHtml = screenOrder.map(id => { const sc = ST.screens[id]; return `<button type="button" class="st-screen-btn ${id === ST.screenId ? 'active' : ''}" data-st-act="switch-screen" data-id="${esc(id)}"><b>${esc(id)}</b><span>${esc(sc.title)}${sc.dirty ? ' · unsaved' : ''}</span></button>`; }).join('');
+  app.innerHTML = `
+    <div class="st-top">
+      <div class="st-brand"><i></i>railui Studio</div>
+      <div class="st-title"><b>${esc(s.title)}</b><span>${esc(ST.screenId)} · ${esc(res.name)} (${esc(res.table)})</span></div>
+      <div class="st-tools">
+        <span class="st-badge ${s.dirty ? 'unsaved' : ''}" id="stBadge">${s.dirty ? 'Unsaved' : 'Saved'}</span>
+        <button type="button" class="st-btn ${s.past.length ? '' : 'dim'}" data-st-act="undo">Undo</button>
+        <button type="button" class="st-btn ${s.future.length ? '' : 'dim'}" data-st-act="redo">Redo</button>
+        <button type="button" class="st-btn primary" data-st-act="save">Save</button>
+        <button type="button" class="st-btn" data-st-act="discard">Discard</button>
+        <button type="button" class="st-btn" data-st-act="reload">Reload</button>
+      </div>
+    </div>
+    <div class="st-body">
+      <aside class="st-left">
+        <div class="st-sec"><h4>Screens</h4><div class="st-row" style="margin-bottom:6px"><button type="button" class="st-chip" data-st-act="new-screen">New</button><button type="button" class="st-chip" data-st-act="rename-screen">Rename</button><button type="button" class="st-chip" data-st-act="delete-screen">Delete</button></div>${screensHtml}</div>
+        <div class="st-sec"><h4>Schema</h4><div class="st-row" style="margin-bottom:7px"><button type="button" class="st-chip plus grid" data-st-act="new-resource">+ Resource</button></div>${resHtml}</div>
+        <div class="st-sec"><h4>Components</h4><div class="st-palette">${[['heading','+ Heading'],['text','+ Text'],['field','+ Field'],['button','+ Button'],['search','+ Search'],['table','+ Table'],['divider','+ Divider']].map(x => `<button type="button" data-st-act="add-node" data-kind="${x[0]}">${x[1]}</button>`).join('')}</div></div>
+        <div class="st-sec"><h4>Layers</h4>${layers || '<p class="st-empty-insp">No nodes on this screen.</p>'}</div>
+      </aside>
+      <section class="st-center">
+        <div class="st-canvas-bar"><span><b>screens/${esc(ST.screenId)}.json</b> · 24 cols × 32 px rows</span><span>${s.nodes.length} node${s.nodes.length === 1 ? '' : 's'} · drag to move</span></div>
+        <div class="st-canvas-scroll"><div class="st-canvas" id="stCanvas">${s.nodes.map(n => nodeHtml(n, n.id === ST.selected)).join('')}</div></div>
+      </section>
+      <aside class="st-inspector" id="stInspector">${inspectorHtml()}</aside>
+    </div>
+    <div class="st-status"><span>${esc(ST.screenId)}.json · click a node, drag to move, corner handle to resize</span><span class="msg ${ST.statusKind || ''}" id="stStatus">${esc(ST.status)}</span></div>`;
+  const canvas = $('#stCanvas'); if (canvas) canvas.addEventListener('pointerdown', onCanvasPointerDown);
+}
+/* Studio actions */
+function stSave() { const s = curScreen(); s.saved = clone(s.nodes); s.dirty = false; ST.status = `Saved ${ST.screenId}.`; ST.statusKind = 'ok'; renderStudio(); }
+function stDiscard() { const s = curScreen(); s.nodes = clone(s.saved); s.past = []; s.future = []; s.dirty = false; ST.selected = null; ST.status = 'Discarded unsaved changes.'; ST.statusKind = ''; renderStudio(); }
+function stReload() { const s = curScreen(); s.nodes = clone(s.saved); s.past = []; s.future = []; s.dirty = false; ST.selected = null; ST.status = `Reloaded ${ST.screenId} from disk.`; ST.statusKind = 'ok'; renderStudio(); }
+function stUndo() { const s = curScreen(); if (!s.past.length) return; s.future.push(clone(s.nodes)); s.nodes = s.past.pop(); touch(s); ST.status = s.dirty ? 'Unsaved changes.' : 'Saved.'; ST.statusKind = ''; renderStudio(); }
+function stRedo() { const s = curScreen(); if (!s.future.length) return; s.past.push(clone(s.nodes)); s.nodes = s.future.pop(); touch(s); ST.status = s.dirty ? 'Unsaved changes.' : 'Saved.'; ST.statusKind = ''; renderStudio(); }
+function stSwitch(id) { if (!ST.screens[id]) return; ST.screenId = id; ST.selected = null; const s = curScreen(); ST.status = s.dirty ? 'Unsaved changes.' : `Opened ${id}.`; ST.statusKind = ''; renderStudio(); }
+function stSelect(id) { ST.selected = id; ST.dialog = null; renderStudio(); }
+function stAddNode(kind) {
+  const s = curScreen(); if (!s) return;
+  pushHistory(s);
+  const mins = nodeMin(kind); let row = 0; for (const n of s.nodes) row = Math.max(row, n.row + n.h + 1);
+  if (row + mins.h > 15) row = 0;
+  const id = `${kind}-${ST.uid++}`;
+  const base = { id, kind, col: 0, row: clamp(row, 0, Math.max(0, 15 - mins.h)), w: kind === 'table' ? 14 : kind === 'divider' ? 12 : kind === 'heading' ? 8 : kind === 'text' ? 10 : kind === 'button' ? 4 : 9, h: kind === 'table' ? 6 : kind === 'divider' ? 1 : kind === 'heading' ? 1 : 2 };
+  if (kind === 'search') base.placeholder = 'Search';
+  else if (kind === 'button') base.label = 'Button';
+  else if (kind === 'heading') base.text = 'Heading';
+  else if (kind === 'text') base.text = 'Text block';
+  else if (kind === 'field') base.label = 'Field';
+  else if (kind === 'table') base.columns = 'title, category, published';
+  s.nodes.push(base); ST.selected = id; touch(s); ST.status = `Added ${kind}.`; ST.statusKind = ''; renderStudio();
+}
+function stDuplicateNode() {
+  const s = curScreen(); const n = s.nodes.find(x => x.id === ST.selected); if (!n) return;
+  pushHistory(s);
+  const copy = clone(n); copy.id = `${n.kind}-${ST.uid++}`; copy.col = clamp(n.col + 1, 0, 24 - n.w); copy.row = clamp(n.row + 1, 0, 15 - n.h);
+  s.nodes.push(copy); ST.selected = copy.id; touch(s); ST.status = 'Duplicated node.'; ST.statusKind = ''; renderStudio();
+}
+function stDeleteNode() {
+  const s = curScreen(); if (!s.nodes.some(x => x.id === ST.selected)) return;
+  pushHistory(s); s.nodes = s.nodes.filter(x => x.id !== ST.selected); ST.selected = null; touch(s); ST.status = 'Deleted node.'; ST.statusKind = ''; renderStudio();
+}
+/* Canvas drag and resize */
+let drag = null;
+function applyNodeRect(el, r) { el.style.left = (r.col * 100 / 24).toFixed(4) + '%'; el.style.top = (r.row * 32) + 'px'; el.style.width = (r.w * 100 / 24).toFixed(4) + '%'; el.style.height = (r.h * 32) + 'px'; }
+function onCanvasPointerDown(e) {
+  if (e.button !== 0) return;
+  const canvas = e.currentTarget;
+  const handle = e.target.closest('.st-handle');
+  const nodeEl = e.target.closest('.st-node');
+  if (!nodeEl) { if (ST.selected) { ST.selected = null; renderStudio(); } return; }
+  const id = nodeEl.dataset.id; const s = curScreen(); const n = s.nodes.find(x => x.id === id); if (!n) return;
+  const wasSelected = ST.selected === id;
+  ST.selected = id;
+  if (!wasSelected) renderStudio();
+  const freshNode = curScreen().nodes.find(x => x.id === id);
+  drag = { id, kind: freshNode.kind, mode: handle ? 'resize' : 'move', sx: e.clientX, sy: e.clientY, orig: { col: freshNode.col, row: freshNode.row, w: freshNode.w, h: freshNode.h }, before: clone(curScreen().nodes), next: null };
+  e.preventDefault();
+}
+function onWindowPointerMove(e) {
+  if (!drag) return;
+  const canvas = $('#stCanvas'); if (!canvas) return;
+  const cellW = canvas.clientWidth / 24, rowH = 32; if (!cellW) return;
+  const dc = Math.round((e.clientX - drag.sx) / cellW), dr = Math.round((e.clientY - drag.sy) / rowH);
+  const o = drag.orig; let nc = o.col, nr = o.row, nw = o.w, nh = o.h;
+  if (drag.mode === 'move') { nc = clamp(o.col + dc, 0, 24 - o.w); nr = clamp(o.row + dr, 0, 15 - o.h); }
+  else { const mins = nodeMin(drag.kind); nw = clamp(o.w + dc, mins.w, 24 - o.col); nh = clamp(o.h + dr, mins.h, 15 - o.row); }
+  if (nc === o.col && nr === o.row && nw === o.w && nh === o.h) { drag.next = null; return; }
+  drag.next = { col: nc, row: nr, w: nw, h: nh };
+  const el = Array.from(canvas.querySelectorAll('.st-node')).find(x => x.dataset.id === drag.id);
+  if (el) applyNodeRect(el, drag.next);
+}
+function onWindowPointerUp() {
+  if (!drag) return;
+  const d = drag; drag = null;
+  if (!d.next) return;
+  const s = curScreen(); const n = s.nodes.find(x => x.id === d.id); if (!n) return;
+  s.past.push(d.before); s.future = [];
+  Object.assign(n, d.next); touch(s); ST.status = 'Unsaved changes.'; ST.statusKind = ''; renderStudio();
+}
+/* Dialog engine */
+function openDialog(type, data) { ST.dialog = { type, data: data || {}, error: '' }; renderDialog(); }
+function closeDialog() { ST.dialog = null; $('#dialogRoot').innerHTML = ''; }
+function dlgErr(msg) { ST.dialog.error = msg; renderDialog(); }
+function cycleType(cur, list) { const i = list.indexOf(cur); return list[(i + 1) % list.length]; }
+function renderDialog() {
+  const root = $('#dialogRoot'); if (!ST.dialog) { root.innerHTML = ''; return; }
+  const d = ST.dialog; const data = d.data; const err = d.error ? `<div class="dlg-error">${esc(d.error)}</div>` : '';
+  let body = '', actions = '', title = '', desc = '';
+  if (d.type === 'new-resource') {
+    const types = ['text','long_text','integer','float','boolean','date','timestamp'];
+    title = 'New resource'; desc = 'Creates schema.json, a migration, default screens, and Rust models. Run railui migrate and restart the app.';
+    body = `<div class="dlg-field"><label>Resource name</label><input type="text" data-dlg="name" value="${esc(data.name || '')}" placeholder="Resource name, e.g. Category" autocomplete="off"></div>
+      <div class="dlg-field"><label>Table (optional)</label><input type="text" data-dlg="table" value="${esc(data.table || '')}" placeholder="Table name (optional)" autocomplete="off"></div>
+      <div class="dlg-field"><label>First field name</label><input type="text" data-dlg="field" value="${esc(data.field || 'name')}" autocomplete="off"></div>
+      <div class="dlg-row"><button type="button" class="dlg-type" data-dlg-act="cycle-type">Type: ${esc(data.type || 'text')}</button><span class="dlg-hint">Click to change type.</span></div>`;
+    actions = `<button type="button" class="dlg-close" data-dlg-act="cancel">Cancel</button><button type="button" class="st-btn primary" data-dlg-act="submit">Create resource</button>`;
+  } else if (d.type === 'add-field') {
+    const types = ['text','long_text','integer','float','boolean','date','timestamp'];
+    const res = ST.resources.find(r => r.name === data.resource) || curResource();
+    title = 'Add field'; desc = `Resource: ${esc(res.name)}. New required fields need a default on existing tables; new unique fields cannot use a non-null default. Run railui migrate and restart the app.`;
+    const flags = [['required','Required'],['unique','Unique'],['in_list','In list'],['searchable','Searchable']];
+    body = `<div class="dlg-field"><label>Field name</label><input type="text" data-dlg="field" value="${esc(data.field || '')}" placeholder="Field name" autocomplete="off"></div>
+      <div class="dlg-field"><label>Default (optional)</label><input type="text" data-dlg="def" value="${esc(data.def || '')}" placeholder="Default (optional)" autocomplete="off"></div>
+      <div class="dlg-row"><button type="button" class="dlg-type" data-dlg-act="cycle-type">Type: ${esc(data.type || 'text')}</button><span class="dlg-hint">Click to change type.</span></div>
+      <div class="dlg-row">${flags.map(f => `<button type="button" class="dlg-toggle ${data[f[0]] ? 'on' : ''}" data-dlg-act="flag" data-flag="${f[0]}">${f[1]}: ${data[f[0]] ? 'On' : 'Off'}</button>`).join('')}</div>`;
+    actions = `<button type="button" class="dlg-close" data-dlg-act="cancel">Cancel</button><button type="button" class="st-btn primary" data-dlg-act="submit">Add field</button>`;
+  } else if (d.type === 'rename-table') {
+    const res = ST.resources.find(r => r.name === data.resource) || curResource();
+    title = 'Rename table'; desc = `Rename the ${esc(res.name)} table from ${esc(res.table)} to a new name. Screen files and their ids move to the new table name, and a migration renames the SQLite table, indexes, triggers, and FTS objects. Existing rows move with the table. Run railui migrate and restart the app after the rename.`;
+    body = `<div class="dlg-field"><label>New table name</label><input type="text" data-dlg="table" value="${esc(data.table == null ? res.table : data.table)}" autocomplete="off"></div>`;
+    actions = `<button type="button" class="dlg-close" data-dlg-act="cancel">Cancel</button><button type="button" class="st-btn primary" data-dlg-act="submit">Rename table</button>`;
+  } else if (d.type === 'rename-screen') {
+    title = 'Rename screen'; desc = 'Edit the screen title. Screen ids and file names stay <table>.<kind>. Save the screen to write it to disk.';
+    body = `<div class="dlg-field"><label>Title</label><input type="text" data-dlg="title" value="${esc(data.title || '')}" autocomplete="off"></div>`;
+    actions = `<button type="button" class="dlg-close" data-dlg-act="cancel">Cancel</button><button type="button" class="st-btn primary" data-dlg-act="submit">Rename</button>`;
+  } else if (d.type === 'new-screen') {
+    title = 'New screen'; desc = 'Missing default screens for loaded resources. New writes the chosen screen through the default-screen renderer.';
+    const missing = [];
+    for (const r of ST.resources) for (const k of ['list','new','edit']) { const id = `${r.table}.${k}`; if (!ST.screens[id]) missing.push({ r, k, id }); }
+    if (!missing.length) { body = `<p class="dlg-desc">Every resource already has its default list, new, and edit screens. Delete a screen to try this dialog again.</p><div class="dlg-choices"></div>`; actions = `<button type="button" class="dlg-close" data-dlg-act="cancel">Close</button>`; }
+    else { body = `<div class="dlg-choices">${missing.map(m => `<button type="button" class="dlg-choice" data-dlg-act="choose-screen" data-table="${esc(m.r.table)}" data-kind="${esc(m.k)}">${esc(m.r.name)} — ${m.k === 'list' ? 'list screen' : m.k === 'new' ? 'new screen' : 'edit screen'}</button>`).join('')}</div>`; actions = `<button type="button" class="dlg-close" data-dlg-act="cancel">Cancel</button>`; }
+  } else if (d.type === 'delete-screen') {
+    title = 'Delete screen'; desc = `Delete ${esc(data.id)}? This removes the screen file and its recovery snapshot in the real Studio.`;
+    body = `<p class="dlg-desc">The screen is not dirty and it is not the last screen, so the delete is allowed.</p>`;
+    actions = `<button type="button" class="dlg-close" data-dlg-act="cancel">Cancel</button><button type="button" class="st-btn primary" style="background:#8c3a35;border-color:#a54842" data-dlg-act="submit">Delete screen</button>`;
+  }
+  root.innerHTML = `<div class="dlg-overlay" data-overlay="1"><div class="dlg" role="dialog" aria-modal="true" aria-label="${esc(title)}"><h3>${esc(title)}</h3><p class="dlg-desc">${desc}</p>${err}${body}<div class="dlg-actions">${actions}</div></div></div>`;
+}
+function submitDialog() {
+  if (!ST.dialog) return;
+  const d = ST.dialog, data = d.data;
+  if (d.type === 'new-resource') {
+    const name = String(data.name || '').trim(); const field = String(data.field || 'name').trim(); const type = data.type || 'text';
+    if (!name) return dlgErr('Resource name is required.');
+    if (!/^[A-Z][A-Za-z0-9]*$/.test(name)) return dlgErr('Use a PascalCase resource name, e.g. Category.');
+    let table = String(data.table || '').trim().toLowerCase() || pluralizeTable(name);
+    if (!/^[a-z][a-z0-9_]*$/.test(table)) return dlgErr('Table names use lowercase letters, digits, and underscores.');
+    if (ST.resources.some(r => r.name.toLowerCase() === name.toLowerCase())) return dlgErr(`Resource "${name}" already exists.`);
+    if (ST.resources.some(r => r.table === table) || ST.screens[`${table}.list`]) return dlgErr(`Table "${table}" already exists. Choose another table name.`);
+    if (!/^[a-z][a-z0-9_]*$/.test(field)) return dlgErr('Field names use lowercase letters, digits, and underscores.');
+    if (['id','created_at','updated_at','deleted_at','restored_at'].includes(field)) return dlgErr(`"${field}" is a reserved system field.`);
+    const res = { name, table, fields: [field], soft_delete: false };
+    ST.resources.push(res);
+    for (const k of ['list','new','edit']) { const id = `${table}.${k}`; ST.screens[id] = makeScreen(res, k, id); }
+    ST.screenId = `${table}.list`; ST.selected = null; ST.status = `Created resource ${name}. Migration written; run railui migrate and restart the app.`; ST.statusKind = 'ok';
+    closeDialog(); renderStudio(); return;
+  }
+  if (d.type === 'add-field') {
+    const res = ST.resources.find(r => r.name === data.resource) || curResource();
+    const rawName = String(data.field || '').trim(); const name = rawName;
+    const type = data.type || 'text'; const def = String(data.def == null ? '' : data.def).trim();
+    if (!name) return dlgErr('Field name is required.');
+    if (!/^[a-z][a-z0-9_]*$/.test(name)) return dlgErr('Field names use lowercase letters, digits, and underscores.');
+    if (['id','created_at','updated_at','deleted_at','restored_at'].includes(name)) return dlgErr(`"${name}" is a reserved system field.`);
+    if (res.fields.includes(name)) return dlgErr(`Field "${name}" already exists on ${res.name}.`);
+    if (data.required && !def) return dlgErr('Required fields on an existing table need a default.');
+    if (data.unique && def) return dlgErr('New unique fields cannot use a non-null default on an existing table.');
+    if (def) {
+      let problem = '';
+      if (['integer'].includes(type) && !/^-?\d+$/.test(def)) problem = 'Default must be an integer.';
+      else if (['float'].includes(type) && (def === '' || isNaN(Number(def)))) problem = 'Default must be a number.';
+      else if (['boolean'].includes(type) && !/^(true|false)$/.test(def)) problem = 'Default must be true or false.';
+      else if (['date'].includes(type) && !/^\d{4}-\d{2}-\d{2}$/.test(def)) problem = 'Default must be a YYYY-MM-DD date.';
+      if (problem) return dlgErr(problem);
+    }
+    res.fields.push(name);
+    ST.status = `Migration 0003_alter_${res.table}.sql written: add "${name}". Run railui migrate and restart the app.`; ST.statusKind = 'ok';
+    closeDialog(); renderStudio(); return;
+  }
+  if (d.type === 'rename-table') {
+    const res = ST.resources.find(r => r.name === data.resource) || curResource();
+    const next = String(data.table || '').trim().toLowerCase(); const old = res.table;
+    if (!next) return dlgErr('New table name is required.');
+    if (!/^[a-z][a-z0-9_]*$/.test(next)) return dlgErr('Table names use lowercase letters, digits, and underscores.');
+    if (next === old) return dlgErr('The new table name is the same as the old table name.');
+    if (ST.resources.some(r => r !== res && r.table === next)) return dlgErr(`Table "${next}" is already used by ${ST.resources.find(r => r.table === next).name}.`);
+    const oldScreens = Object.keys(ST.screens).filter(id => id.startsWith(old + '.'));
+    const moved = {};
+    for (const id of oldScreens) {
+      const kind = id.slice(old.length + 1); const newId = `${next}.${kind}`;
+      if (ST.screens[newId]) return dlgErr(`Screen ${newId} already exists.`);
+      const sc = ST.screens[id]; sc.table = next;
+      if (kind === 'list' && sc.title === old) sc.title = next;
+      moved[newId] = sc; delete ST.screens[id];
+      if (ST.screenId === id) ST.screenId = newId;
+    }
+    Object.assign(ST.screens, moved);
+    res.table = next; ST.selected = null;
+    ST.status = `Renamed ${res.name} table ${old} → ${next}. Wrote migration 0004_rename_${old}.sql; run railui migrate and restart the app.`; ST.statusKind = 'ok';
+    closeDialog(); renderStudio(); return;
+  }
+  if (d.type === 'rename-screen') {
+    const s = curScreen(); const title = String(data.title || '').trim();
+    if (!title) return dlgErr('Title is required.');
+    if (title !== s.title) { pushHistory(s); s.title = title; s.dirty = true; }
+    ST.status = s.dirty ? 'Unsaved changes.' : `Renamed ${ST.screenId}.`; ST.statusKind = '';
+    closeDialog(); renderStudio(); return;
+  }
+  if (d.type === 'delete-screen') {
+    const id = data.id; const ids = Object.keys(ST.screens);
+    if (!ST.screens[id]) return closeDialog();
+    if (ids.length <= 1) { closeDialog(); ST.status = 'Cannot delete the last screen.'; ST.statusKind = 'err'; renderStudio(); return; }
+    delete ST.screens[id];
+    if (ST.screenId === id) ST.screenId = Object.keys(ST.screens)[0];
+    if (ST.selected && !curScreen().nodes.some(n => n.id === ST.selected)) ST.selected = null;
+    ST.status = `Deleted ${id}.`; ST.statusKind = ''; closeDialog(); renderStudio(); return;
+  }
+}
+function handleStudioAction(act, el) {
+  if (act === 'switch-screen') { stSwitch(el.dataset.id); return; }
+  if (act === 'undo') { stUndo(); return; }
+  if (act === 'redo') { stRedo(); return; }
+  if (act === 'save') { stSave(); return; }
+  if (act === 'discard') { stDiscard(); return; }
+  if (act === 'reload') { stReload(); return; }
+  if (act === 'new-resource') { openDialog('new-resource', { name: '', table: '', field: 'name', type: 'text' }); return; }
+  if (act === 'add-field') { openDialog('add-field', { resource: el.dataset.res, field: '', def: '', type: 'text', required: false, unique: false, in_list: true, searchable: false }); return; }
+  if (act === 'rename-table') { const r = ST.resources.find(x => x.name === el.dataset.res); openDialog('rename-table', { resource: r.name, table: r.table }); return; }
+  if (act === 'new-screen') { openDialog('new-screen', {}); return; }
+  if (act === 'rename-screen') { openDialog('rename-screen', { title: curScreen().title }); return; }
+  if (act === 'delete-screen') {
+    const s = curScreen(); ST.statusKind = 'err';
+    if (s.dirty) { ST.status = 'Cannot delete a screen with unsaved changes. Save or discard first.'; renderStudio(); return; }
+    if (Object.keys(ST.screens).length <= 1) { ST.status = 'Cannot delete the last screen.'; renderStudio(); return; }
+    openDialog('delete-screen', { id: ST.screenId }); return;
+  }
+  if (act === 'add-node') { stAddNode(el.dataset.kind); return; }
+  if (act === 'select-node') { stSelect(el.dataset.id); return; }
+  if (act === 'duplicate-node') { stDuplicateNode(); return; }
+  if (act === 'delete-node') { stDeleteNode(); return; }
+}
+function handleStudioInput(e) {
+  const t = e.target;
+  if (t && t.dataset && t.dataset.prop) {
+    const s = curScreen(); const n = s && s.nodes.find(x => x.id === ST.selected); if (!n) return;
+    pushHistory(s); n[t.dataset.prop] = t.value; touch(s);
+    const canvas = $('#stCanvas'); if (canvas) {
+      const el = Array.from(canvas.querySelectorAll('.st-node')).find(x => x.dataset.id === n.id);
+      if (el) { const inner = el.querySelector('.st-node-inner'); if (inner) inner.innerHTML = nodeInner(n); }
+    }
+    markLiveDirty();
+  }
+}
+function handleStudioClick(e) {
+  const actEl = e.target.closest('[data-st-act]'); if (!actEl) return;
+  handleStudioAction(actEl.dataset.stAct, actEl);
+}
+/* Dialog listeners */
+function handleDialogClick(e) {
+  if (!ST.dialog) return;
+  if (e.target.dataset && e.target.dataset.overlay) { closeDialog(); return; }
+  const actEl = e.target.closest('[data-dlg-act]'); if (!actEl) return;
+  const act = actEl.dataset.dlgAct; const d = ST.dialog;
+  if (act === 'cancel') { closeDialog(); return; }
+  if (act === 'submit') { submitDialog(); return; }
+  if (act === 'cycle-type') {
+    const lists = { 'new-resource': ['text','long_text','integer','float','boolean','date','timestamp'], 'add-field': ['text','long_text','integer','float','boolean','date','timestamp'] };
+    d.data.type = cycleType(d.data.type || 'text', lists[d.type]); renderDialog(); return;
+  }
+  if (act === 'flag') { const f = actEl.dataset.flag; d.data[f] = !d.data[f]; renderDialog(); return; }
+  if (act === 'choose-screen') {
+    const table = actEl.dataset.table, kind = actEl.dataset.kind;
+    const res = ST.resources.find(r => r.table === table); if (!res) return;
+    const id = `${table}.${kind}`; ST.screens[id] = makeScreen(res, kind, id); ST.screenId = id; ST.selected = null; ST.status = `Created ${id}. Screens reload in the running app.`; ST.statusKind = 'ok';
+    closeDialog(); renderStudio(); return;
+  }
+}
+function handleDialogInput(e) {
+  if (!ST.dialog) return;
+  const t = e.target; if (t && t.dataset && t.dataset.dlg) ST.dialog.data[t.dataset.dlg] = t.value;
+}
+function handleDialogKey(e) {
+  if (!ST.dialog) return;
+  if (e.key === 'Enter' && e.target.tagName !== 'TEXTAREA') { e.preventDefault(); submitDialog(); }
+}
+function switchMode(mode) {
+  ST.mode = mode;
+  $$('.demo-switch button').forEach(b => b.classList.toggle('active', b.dataset.mode === mode));
+  const ra = $('#runtimeApp'), sa = $('#studioApp');
+  if (mode === 'runtime') { ra.hidden = false; sa.hidden = true; renderRuntime(); }
+  else { ra.hidden = true; sa.hidden = false; renderStudio(); }
+}
+function resetAll() {
+  seedRuntime(); seedStudio(); ST.mode = 'runtime'; drag = null;
+  closeDialog();
+  switchMode('runtime');
+}
+/* Bind events once */
+const rtMain = $('#rtMain');
+rtMain.addEventListener('click', handleRuntimeClick);
+rtMain.addEventListener('input', handleRuntimeInput);
+rtMain.addEventListener('change', handleRuntimeInput);
+$('#rtReloadBtn').addEventListener('click', () => { const ms = 9 + Math.floor(Math.random() * 12); rt.banner = { kind: 'green', text: `Screens reloaded in ${ms} ms.` }; paintRtBanner(); });
+$$('.rt-nav-btn').forEach(b => b.addEventListener('click', () => {
+  if (b.dataset.resource === rt.resource && rt.view === 'list' && !rt.search && !rt.filterCategory) return;
+  rt.resource = b.dataset.resource; rt.view = 'list'; rt.search = ''; rt.sort = null; rt.trash = false; rt.page = 1; rt.filterCategory = null; rt.form = null; rt.editId = null; rt.errors = {}; rt.banner = null; rt.pendingAction = null; rt.actionToken++; renderRuntime();
+}));
+const studioApp = $('#studioApp');
+studioApp.addEventListener('click', handleStudioClick);
+studioApp.addEventListener('input', handleStudioInput);
+studioApp.addEventListener('change', handleStudioInput);
+$('#dialogRoot').addEventListener('click', handleDialogClick);
+$('#dialogRoot').addEventListener('input', handleDialogInput);
+$('#dialogRoot').addEventListener('keydown', handleDialogKey);
+window.addEventListener('pointermove', onWindowPointerMove);
+window.addEventListener('pointerup', onWindowPointerUp);
+window.addEventListener('pointercancel', onWindowPointerUp);
+$$('.demo-switch button').forEach(b => b.addEventListener('click', () => switchMode(b.dataset.mode)));
+$('#resetDemo').addEventListener('click', resetAll);
+function isTyping(el) { return el && (el.tagName === 'INPUT' || el.tagName === 'TEXTAREA' || el.tagName === 'SELECT' || el.isContentEditable); }
+document.addEventListener('keydown', (e) => {
+  if (ST.dialog) { if (e.key === 'Escape') { closeDialog(); e.preventDefault(); } return; }
+  if (ST.mode !== 'studio') return;
+  const typing = isTyping(e.target);
+  if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 's') { e.preventDefault(); stSave(); return; }
+  if (typing) return;
+  if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z') { e.preventDefault(); if (e.shiftKey) stRedo(); else stUndo(); return; }
+  if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'y') { e.preventDefault(); stRedo(); return; }
+  if (e.key === 'Delete' || e.key === 'Backspace') { if (ST.selected) { e.preventDefault(); stDeleteNode(); } return; }
+  if (e.key === 'Escape') { if (drag) { drag = null; renderStudio(); } else if (ST.selected) { ST.selected = null; renderStudio(); } }
+});
+/* Init */
+seedRuntime(); seedStudio(); ST.mode = 'runtime';
+renderRuntime();
+})();
+</script>
+</body>
+</html>

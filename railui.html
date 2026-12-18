@@ -3,94 +3,208 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>railui · native CRUD apps in Rust, with live screens</title>
-<meta name="description" content="A Rails-like native desktop framework for internal CRUD apps: schema and code generation, local SQLite, freeform Studio screens, Rust actions, and content-hash live screen reload.">
+<title>railui · native CRUD apps in Rust, with live screens and Studio</title>
+<meta name="description" content="A Rails-like native desktop framework for internal CRUD apps: schema and code generation, local SQLite, relations, soft delete and trash, weighted FTS5 search with CJK support, freeform Studio screens and schema editing, Rust actions, and content-hash live screen reload.">
 <meta name="author" content="Bindles">
 <meta name="theme-color" content="#f4f1e9">
 <link rel="canonical" href="https://bindles.github.io/railui.html">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='16' fill='%2314212a'/%3E%3Crect x='8' y='9' width='16' height='3' rx='1.5' fill='%23f4f1e9'/%3E%3Crect x='8' y='15' width='10' height='3' rx='1.5' fill='%238fd0ad'/%3E%3Crect x='8' y='21' width='13' height='3' rx='1.5' fill='%23f4f1e9'/%3E%3C/svg%3E">
 <meta property="og:type" content="website">
-<meta property="og:title" content="railui · native CRUD apps in Rust, with live screens">
-<meta property="og:description" content="A Rails-like native desktop framework for internal CRUD apps: local SQLite, freeform Studio screens, Rust actions, and content-hash live screen reload.">
+<meta property="og:title" content="railui · native CRUD apps in Rust, with live screens and Studio">
+<meta property="og:description" content="Schema to native CRUD app: local SQLite, relations, soft delete and trash, weighted CJK search, freeform Studio with schema editing, and live screen reload.">
 <meta property="og:url" content="https://bindles.github.io/railui.html">
-<meta property="og:image" content="https://bindles.github.io/img/railui-runtime.png">
-<meta property="og:image:width" content="1039">
-<meta property="og:image:height" content="524">
+<meta property="og:image" content="https://bindles.github.io/img/railui-runtime-list.png">
+<meta property="og:image:width" content="1240">
+<meta property="og:image:height" content="800">
 <meta name="twitter:card" content="summary_large_image">
-<style>
-:root{--paper:#f4f1e9;--surface:#fffdf8;--ink:#14212a;--soft:#34454f;--muted:#64737a;--line:#d8d1c1;--blue:#0b5d8a;--blue-deep:#084766;--green:#256b4e;--green-soft:#e3efe7;--amber:#96621a;--mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;--serif:Charter,"Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif;--sans:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
-*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:radial-gradient(circle at 18% -12%,#fff,transparent 34rem),var(--paper);color:var(--ink);font:16px/1.6 var(--sans);-webkit-text-size-adjust:100%}a{color:var(--blue-deep);text-underline-offset:.16em}img{max-width:100%}.wrap{width:min(1120px,calc(100% - 48px));margin:auto}
-.top{border-bottom:1px solid var(--line);background:rgba(244,241,233,.86);backdrop-filter:blur(12px);position:sticky;top:0;z-index:5}.top .wrap{min-height:64px;display:flex;align-items:center;justify-content:space-between;gap:20px}.brand{display:flex;align-items:center;gap:9px;color:var(--ink);text-decoration:none;font-weight:650}.mark{width:26px;height:26px;border:1.5px solid var(--ink);border-radius:7px;display:grid;place-items:center}.mark:before{content:"";width:11px;height:3px;border-radius:2px;background:var(--blue);box-shadow:0 6px 0 #8fd0ad,0 -6px 0 var(--ink)}.topnav{display:flex;align-items:center;gap:18px}.back{font-size:13px;text-decoration:none;color:var(--soft)}.topnav a:hover{color:var(--blue)}
-.hero{padding:clamp(54px,8vw,92px) 0 44px;display:grid;grid-template-columns:1.02fr .98fr;gap:clamp(32px,6vw,68px);align-items:center}.eyebrow{margin:0 0 18px;color:var(--blue-deep);font:600 10.5px/1.4 var(--mono);letter-spacing:.13em;text-transform:uppercase}.hero h1{margin:0;font-family:var(--serif);font-size:clamp(2.5rem,5.1vw,4.5rem);font-weight:600;line-height:.99;letter-spacing:-.045em;text-wrap:balance}.hero h1 em{color:var(--blue);font-style:italic}.lede{margin:22px 0 0;color:var(--soft);font-size:clamp(1rem,1.3vw,1.13rem);line-height:1.66;max-width:35rem}.actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:26px}.btn{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 17px;border:1px solid var(--ink);border-radius:999px;background:var(--ink);color:var(--paper);font:650 13.5px/1 var(--sans);text-decoration:none}.btn:hover{background:var(--blue-deep);border-color:var(--blue-deep);color:#fff}.btn.ghost{background:transparent;color:var(--ink)}.btn.ghost:hover{background:var(--surface);color:var(--blue-deep)}
-.shot{margin:0;border:1px solid var(--line);border-radius:13px;overflow:hidden;background:var(--surface);box-shadow:0 18px 44px rgba(20,33,42,.12)}.bar{display:flex;align-items:center;gap:7px;min-height:32px;padding:0 11px;background:#ebe6da;border-bottom:1px solid var(--line)}.dots{display:flex;gap:4px}.dots i{width:6px;height:6px;border-radius:50%;background:#bdb4a1}.url{flex:1;text-align:center;color:var(--muted);font:10px/1 var(--mono);overflow:hidden;white-space:nowrap;text-overflow:ellipsis}.tag{color:var(--green);font:600 9px/1 var(--mono);letter-spacing:.08em}.shot img{display:block;width:100%;height:auto}.shot figcaption{padding:10px 12px;border-top:1px solid var(--line);color:var(--muted);font-size:11px}.shot figcaption b{color:var(--soft)}
-.stats{display:grid;grid-template-columns:repeat(4,1fr);border-top:1px solid var(--line);border-bottom:1px solid var(--line)}.stat{padding:20px 22px 22px;border-right:1px solid var(--line)}.stat:last-child{border-right:0}.stat b{display:block;font-family:var(--serif);font-size:2rem;font-weight:600;line-height:1;letter-spacing:-.035em}.stat span{display:block;margin-top:8px;color:var(--muted);font-size:11px;line-height:1.45}.stat em{font-style:normal;color:var(--soft);font-weight:650}
-.section{padding:clamp(54px,7vw,82px) 0}.head{display:grid;grid-template-columns:1fr .7fr;gap:30px;align-items:end;margin-bottom:26px}.kicker{margin:0 0 12px;color:var(--amber);font:600 10px/1.4 var(--mono);letter-spacing:.12em;text-transform:uppercase}.head h2,.copy h2,.status h2{margin:0;font-family:var(--serif);font-size:clamp(1.9rem,3.7vw,2.8rem);font-weight:600;line-height:1.06;letter-spacing:-.035em;text-wrap:balance}.head p{margin:0;color:var(--muted);font-size:14px;line-height:1.65}.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}.card{padding:22px;border:1px solid var(--line);border-radius:15px;background:var(--surface)}.card .n{color:var(--muted);font:600 9px/1 var(--mono);letter-spacing:.1em;text-transform:uppercase}.card h3{margin:14px 0 0;font-family:var(--serif);font-size:1.25rem;font-weight:600;line-height:1.16;letter-spacing:-.02em}.card p{margin:8px 0 0;color:var(--muted);font-size:13px;line-height:1.62}
-.columns{display:grid;grid-template-columns:1fr 1fr;gap:36px;align-items:start}.copy p{color:var(--muted);font-size:14px;line-height:1.7}.copy ul{margin:16px 0 0;padding-left:18px;color:var(--soft);font-size:13.5px;line-height:1.7}.copy li{margin:7px 0}.copy code{white-space:nowrap;padding:.1em .3em;border:1px solid var(--line);border-radius:4px;background:var(--surface);font:11.5px var(--mono);color:var(--blue-deep)}
-.terminal{border:1px solid #283942;border-radius:13px;background:#0f1a20;color:#d8e0df;overflow:hidden;box-shadow:0 18px 44px rgba(15,26,32,.16)}.term-head{min-height:40px;display:flex;align-items:center;gap:8px;padding:0 13px;border-bottom:1px solid #26373f;background:#14232b;color:#8a9ca2;font:10px/1 var(--mono)}.term-head span:nth-child(2){flex:1;text-align:center}.term-head .dots i{background:#3a4c54}.term pre{margin:0;padding:18px;overflow-x:auto;font:12px/1.8 var(--mono)}.term .p{color:#6f858c}.term .c{color:#f0f4ef}.term .n{color:#7f969b}.term .ok{color:#8fd0ad}
-.status{padding:26px;border:1px solid var(--line);border-radius:15px;background:var(--surface)}.status .kicker{margin-bottom:10px}.status-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px 28px;margin:18px 0 0;padding:0;list-style:none;color:var(--muted);font-size:13px;line-height:1.6}.status-grid li{padding-left:16px;position:relative}.status-grid li:before{content:"";position:absolute;left:0;top:.62em;width:5px;height:5px;border-radius:50%;background:var(--amber)}.status-grid strong{color:var(--soft)}.status .more{margin:18px 0 0;font-size:13px}
-.foot{border-top:1px solid var(--line);padding:30px 0;color:var(--muted);font:10.5px/1.5 var(--mono)}.foot .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px}.foot a{color:var(--soft);text-decoration:none}.foot a:hover{color:var(--blue)}
-@media(max-width:900px){.hero{grid-template-columns:1fr}.head{grid-template-columns:1fr;gap:12px}.grid{grid-template-columns:1fr 1fr}.columns{grid-template-columns:1fr}.shot{max-width:700px}.status-grid{grid-template-columns:1fr}}@media(max-width:640px){.wrap{width:calc(100% - 32px)}.hero{padding-top:40px}.hero h1{font-size:clamp(2.35rem,10vw,3.3rem)}.stats{grid-template-columns:1fr 1fr}.stat:nth-child(2){border-right:0}.stat:nth-child(1),.stat:nth-child(2){border-bottom:1px solid var(--line)}.grid{grid-template-columns:1fr}.head h2,.copy h2,.status h2{font-size:2rem}.topnav{gap:12px}}
-</style>
+<link rel="stylesheet" href="railui/railui.css">
 </head>
 <body>
-<header class="top"><div class="wrap"><a class="brand" href="./"><span class="mark"></span>railui <small style="font:500 9px var(--mono);color:var(--muted);letter-spacing:.08em">v1.0.0</small></a><nav class="topnav"><a class="back" href="railui-1-0.html">Launch note</a><a class="back" href="./">← All projects</a></nav></div></header>
+<header class="top"><div class="wrap">
+  <a class="brand" href="./"><span class="mark"></span>railui <small>v1.0.0 + post-1.0</small></a>
+  <nav class="topnav" aria-label="Main">
+    <a href="railui/demo.html">Live demo</a>
+    <a href="railui/how-and-why.html">How &amp; why</a>
+    <a href="railui/blog.html">Blog</a>
+    <a href="#screenshots">Screenshots</a>
+    <a href="#docs">Docs</a>
+    <a class="nav-cta" href="https://github.com/Bindles/railui">GitHub</a>
+  </nav>
+</div></header>
 <main>
 <section class="wrap hero">
   <div>
     <p class="eyebrow">Native desktop framework · Rust + GPUI · Linux · Apache-2.0</p>
     <h1>Write a resource once. Get a <em>native</em> CRUD app.</h1>
-    <p class="lede"><strong>railui</strong> is a Rails-like native desktop framework for internal CRUD apps. Define resources in JSON and get a local SQLite table plus working list, new, and edit screens. Layout is freeform. Logic is Rust. No browser, no webview.</p>
+    <p class="lede"><strong>railui</strong> is a Rails-like native desktop framework for internal CRUD apps. Define resources in JSON and get a local SQLite table plus working list, new, and edit screens. Add relations, trash and restore, weighted CJK search, and a visual Studio that edits screens and schema through the same code generator as the CLI. Layout is freeform. Logic is Rust. No browser, no webview.</p>
     <div class="actions">
-      <a class="btn" href="railui-1-0.html">Read the launch note →</a>
+      <a class="btn blue" href="railui/demo.html">Try the live demo →</a>
+      <a class="btn ghost" href="railui/how-and-why.html">How &amp; why</a>
       <a class="btn ghost" href="https://github.com/Bindles/railui">View source</a>
       <a class="btn ghost" href="https://github.com/Bindles/railui/releases/tag/v1.0.0">Release v1.0.0</a>
     </div>
+    <div class="pills">
+      <span class="pill green">170 tests passing</span>
+      <span class="pill blue">7 crates</span>
+      <span class="pill">SQLite + FTS5</span>
+      <span class="pill">24-column Studio</span>
+      <span class="pill">No webview</span>
+    </div>
   </div>
   <figure class="shot">
-    <div class="bar"><span class="dots"><i></i><i></i><i></i></span><span class="url">railui-shop · posts.list</span><span class="tag">NATIVE GPUI</span></div>
-    <img src="img/railui-runtime.png" width="1039" height="524" alt="The railui runtime showing the generated Posts list screen with a sidebar, search input, New Post button, and sortable table.">
-    <figcaption><b>The generated runtime.</b> A Posts list backed by local SQLite, drawn natively with GPUI 0.3.0.</figcaption>
+    <div class="bar"><span class="dots"><i></i><i></i><i></i></span><span class="url">roadmap · tasks.list</span><span class="tag">NATIVE GPUI · 1240×800</span></div>
+    <img src="railui/img/railui-runtime-list.png" width="1240" height="800" alt="The railui native runtime showing the Tasklist / Roadmap list screen with a sidebar, search input, New Task button, and a table of seeded roadmap tasks.">
+    <figcaption><b>The generated runtime.</b> railui's own roadmap example, backed by local SQLite and drawn natively with GPUI 0.3.0.</figcaption>
   </figure>
 </section>
+
 <div class="wrap">
   <div class="stats">
     <div class="stat"><b>7 crates</b><span>one workspace · schema to Studio to CLI</span></div>
-    <div class="stat"><b>129 tests</b><span>workspace tests passing on the current checkout</span></div>
-    <div class="stat"><b>100 ms</b><span>screen poll · content-hash change detection</span></div>
+    <div class="stat"><b>170 tests</b><span>workspace tests passing on the current checkout</span></div>
+    <div class="stat"><b>19 / 27</b><span>post-1.0 roadmap candidates done · 2 partial</span></div>
     <div class="stat"><b>0</b><span>browser or webview dependencies at runtime</span></div>
   </div>
 </div>
-<section class="wrap section">
-  <div class="head"><div><p class="kicker">What it is</p><h2>The Rails loop, compiled to a native window.</h2></div><p>Define data once. railui writes the migration, SQLite access, typed models, and screens. Open Studio to change layout, and watch the running app pick up valid screen edits without a restart.</p></div>
-  <div class="grid">
-    <article class="card"><span class="n">01 · Schema + codegen</span><h3>One schema file. Working screens.</h3><p>Define resources and fields in <code>schema.json</code>. <code>railui generate resource</code> adds a migration, weighted FTS5 search with CJK support, typed Rust models, and default list, new, and edit screens. Additive field edits use <code>--alter</code>.</p></article>
-    <article class="card"><span class="n">02 · Local SQLite</span><h3>One file. No server.</h3><p>Each project uses <code>railui.db</code> on your machine. Checksummed migrations, field validation, unique checks, FTS5 search, sorting, and paging are built in. Single user by design.</p></article>
-    <article class="card"><span class="n">03 · Freeform Studio</span><h3>Lay out screens on a grid.</h3><p>A separate builder for the 24-column × 32 px grid. Add, select, move, resize, duplicate, undo, and redo. Saves are atomic and external-edit conflicts need an explicit Overwrite or Discard.</p></article>
+
+<section class="wrap section" id="what">
+  <div class="head">
+    <div><p class="kicker">What it is</p><h2>The Rails loop, compiled to a native window.</h2></div>
+    <p>Define data once. railui writes the migration, SQLite access, typed models, and screens. Open Studio to edit layout, resources, fields, or a resource table, and watch the running app pick up valid screen edits without a restart.</p>
+  </div>
+  <div class="grid-3">
+    <article class="card"><span class="n">01 · Schema + codegen</span><h3>One schema file. Working screens.</h3><p>Define resources and fields in <code>schema.json</code>. <code>railui generate resource</code> adds a migration, typed Rust models, and default list, new, and edit screens. Additive field edits use <code>--alter</code>; Studio's <b>Rename table</b> moves screen ids/files and writes a rename migration.</p></article>
+    <article class="card"><span class="n">02 · Local SQLite</span><h3>One file. No server.</h3><p>Each project uses <code>railui.db</code> on your machine. Checksummed migrations, field validation, unique checks, FTS5 search, sorting, paging, and foreign-key checks are built in. Single user by design.</p></article>
+    <article class="card"><span class="n">03 · Relations</span><h3>Single-valued links that hold.</h3><p>Add an integer field with <code>references=&lt;Resource&gt;</code> and optional <code>display=&lt;field&gt;</code>. Generated migrations add a SQLite <code>REFERENCES</code> constraint and index. Writes reject missing targets, deletes refuse referenced rows, and list tables show the joined display value.</p></article>
+    <article class="card"><span class="n">04 · Soft delete + trash</span><h3>Delete keeps a way back.</h3><p>Opt in with <code>soft_delete: true</code> or <code>--soft-delete</code>. The migration adds <code>deleted_at</code>/<code>restored_at</code> and rebuilds unique indexes as partial indexes. The runtime gets a Trash toggle, Restore, and permanent purge confirmation.</p></article>
+    <article class="card"><span class="n">05 · Freeform Studio</span><h3>Lay out screens on a grid.</h3><p>A separate builder for the 24-column × 32 px grid: add, select, move, resize, duplicate, undo, redo, save atomically, and resolve external-edit conflicts. The Schema panel creates screens/resources/fields and renames tables through codegen, with recovery snapshots and a dirty-close prompt.</p></article>
+    <article class="card"><span class="n">06 · Search + live reload</span><h3>Weighted search. Live screens.</h3><p>Searchable fields carry <code>search_weight</code> for weighted BM25, and generated migrations create both <code>unicode61</code> and <code>trigram</code> FTS5 indexes for CJK substring search. The runtime watches <code>screens/*.json</code> by 64-bit content hash every 100 ms.</p></article>
+  </div>
+  <div class="links">
+    <a class="btn small" href="railui/how-and-why.html">Read how and why →</a>
+    <a class="btn small ghost" href="https://github.com/Bindles/railui/blob/main/docs/relations.md">Relations docs</a>
+    <a class="btn small ghost" href="https://github.com/Bindles/railui/blob/main/docs/soft-delete.md">Soft delete docs</a>
+    <a class="btn small ghost" href="https://github.com/Bindles/railui/blob/main/docs/studio.md">Studio guide</a>
+    <a class="btn small ghost" href="https://github.com/Bindles/railui/blob/main/docs/search.md">Search design</a>
   </div>
 </section>
-<section class="wrap section" style="padding-top:0">
-  <div class="head"><div><p class="kicker">Search that explains itself</p><h2>Weighted ranking, plus CJK text that splits.</h2></div><p>Search stays on local SQLite FTS5. New projects get two indexes from the same generated migration, and old projects keep working through a fallback scan.</p></div>
-  <div class="grid">
-    <article class="card"><span class="n">01 · Rank</span><h3>Weights you can read in the schema.</h3><p>Set <code>search_weight</code> on a searchable field, or add <code>:weight=4</code> to <code>railui generate resource</code>. With search active and no column sort, results order by weighted <code>bm25(...) ASC, id DESC</code>. Clicking a column header still overrides relevance. Changing a weight alone updates <code>schema.json</code>; no migration is written.</p></article>
-    <article class="card"><span class="n">02 · Tokenize</span><h3>Trigram index for CJK substrings.</h3><p>Alongside the <code>unicode61</code> index, generated migrations create a <code>trigram remove_diacritics 2</code> FTS5 table. A CJK term of three or more characters finds substrings inside longer spans, with both indexes kept in sync by the same insert, update, and delete triggers.</p></article>
-    <article class="card"><span class="n">03 · Fall back</span><h3>Short terms and old databases still work.</h3><p>One- and two-character CJK terms cannot use a trigram index. They use a bound-parameter substring scan over searchable columns, as do databases created before the trigram table existed. No forced migration. There is no fuzzy matching, stemming, synonyms, or per-query weight override; short CJK scans cost more on large tables.</p></article>
+
+<section class="wrap section tight" id="demo">
+  <div class="demo-banner">
+    <div class="demo-banner-head">
+      <div>
+        <p class="kicker">Live interactive demo</p>
+        <h3>Try the runtime and Studio in your browser.</h3>
+        <p>A faithful browser simulation of the native app. Create, edit, search, sort, relate, trash, and restore Posts; then open Studio to drag nodes, inspect properties, and preview the schema dialogs. Everything stays in this page.</p>
+      </div>
+      <a class="btn blue" href="railui/demo.html">Open full-screen demo →</a>
+    </div>
+    <div class="demo-embed">
+      <iframe src="railui/demo.html" title="railui live interactive demo" loading="lazy"></iframe>
+    </div>
+    <div class="demo-points">
+      <span>Runtime CRUD</span><span>Relations</span><span>Validation</span><span>Soft delete + trash</span>
+      <span>Weighted search + CJK</span><span>Studio drag/resize</span><span>Schema dialogs</span><span>In-memory only</span>
+    </div>
   </div>
-  <p class="more" style="margin-top:18px;font-size:13px"><a href="https://github.com/Bindles/railui/blob/main/docs/search.md">Read the search design: how it routes queries and why two indexes plus a fallback</a></p>
 </section>
-<section class="wrap section" style="padding-top:0">
+
+<section class="wrap section tight" id="screenshots">
+  <div class="head">
+    <div><p class="kicker">Screenshots of the real app</p><h2>Native windows, captured on Linux.</h2></div>
+    <p>These PNGs come from the built runtime and Studio binaries running as X11 clients under Xwayland in isolated headless Sway sessions. The browser demo above is a web simulation; these are the real GPUI screens.</p>
+  </div>
+  <div class="gallery">
+    <figure class="shot wide">
+      <div class="bar"><span class="dots"><i></i><i></i><i></i></span><span class="url">railui-studio · posts.list — schema panel</span><span class="tag">STUDIO · 1400×900</span></div>
+      <img src="railui/img/studio-selected-1400x900.png" width="1400" height="900" alt="Railui Studio showing the Screens list with New, Rename, and Delete buttons, the Schema panel with + Resource, + Field, and Rename table, the component palette, canvas, and Search inspector." loading="lazy">
+      <figcaption><b>Studio with the Schema panel.</b> Screens, resources, fields, and their table name are visible on the left. The selected Search node shows resize handles on the 24-column grid, and the inspector edits its placeholder.</figcaption>
+    </figure>
+    <figure class="shot">
+      <div class="bar"><span class="dots"><i></i><i></i><i></i></span><span class="url">railui-studio · New resource dialog</span><span class="tag">STUDIO · 1400×900</span></div>
+      <img src="railui/img/studio-new-resource-1400x900.png" width="1400" height="900" alt="Studio New resource dialog with fields for resource name, optional table, first field name, and a click-to-cycle type button." loading="lazy">
+      <figcaption><b>+ Resource.</b> Resource name, optional table, first field, and type. It writes <code>schema.json</code>, a create migration, default screens, and Rust models through the CLI code generator.</figcaption>
+    </figure>
+    <figure class="shot">
+      <div class="bar"><span class="dots"><i></i><i></i><i></i></span><span class="url">railui-studio · Add field dialog</span><span class="tag">STUDIO · 1400×900</span></div>
+      <img src="railui/img/studio-add-field-1400x900.png" width="1400" height="900" alt="Studio Add field dialog with field name, optional default, type button, and Required, Unique, In list, and Searchable flag buttons." loading="lazy">
+      <figcaption><b>+ Field.</b> Type, default, and Required/Unique/Searchable/In list flags. Validation matches the CLI: required fields on existing tables need a default; new unique fields cannot use a non-null default.</figcaption>
+    </figure>
+    <figure class="shot">
+      <div class="bar"><span class="dots"><i></i><i></i><i></i></span><span class="url">railui-studio · Rename table dialog</span><span class="tag">STUDIO · 1400×900</span></div>
+      <img src="railui/img/studio-rename-table-1400x900.png" width="1400" height="900" alt="Studio Rename table dialog explaining that screen files and ids move to the new table name and a migration renames the SQLite table, indexes, triggers, and FTS objects." loading="lazy">
+      <figcaption><b>Rename table.</b> A real rename path: screen ids/files move to the new table name and a migration drops old generated indexes, triggers, and FTS objects, runs <code>ALTER TABLE</code>, and recreates them while keeping rows.</figcaption>
+    </figure>
+    <figure class="shot">
+      <div class="bar"><span class="dots"><i></i><i></i><i></i></span><span class="url">railui-studio · New screen dialog</span><span class="tag">STUDIO · 1400×900</span></div>
+      <img src="railui/img/studio-new-screen-1400x900.png" width="1400" height="900" alt="Studio New screen dialog listing the missing default screen Post — new screen." loading="lazy">
+      <figcaption><b>New screen.</b> Lists every missing default list/new/edit screen and writes the chosen one from the same default-screen renderer as the CLI.</figcaption>
+    </figure>
+    <figure class="shot">
+      <div class="bar"><span class="dots"><i></i><i></i><i></i></span><span class="url">railui-studio · external conflict</span><span class="tag">STUDIO · 1400×900</span></div>
+      <img src="railui/img/studio-conflict-1400x900.png" width="1400" height="900" alt="Studio conflict state showing an Unsaved badge, red status message File changed on disk. Choose Overwrite or Discard., and the Overwrite and Discard buttons." loading="lazy">
+      <figcaption><b>Conflict, not silent loss.</b> A dirty screen plus an external file edit shows Overwrite or Discard. Unsaved edits also write recovery snapshots under <code>.railui/recovery/</code>.</figcaption>
+    </figure>
+    <figure class="shot">
+      <div class="bar"><span class="dots"><i></i><i></i><i></i></span><span class="url">railui · tasks.edit — generated form</span><span class="tag">RUNTIME · 1240×800</span></div>
+      <img src="railui/img/runtime-edit-1240x800.png" width="1240" height="800" alt="Railui runtime edit form for a seeded roadmap task, with title, phase, status, priority, details, and Save, Mark Done, Reopen, Delete, and Back buttons." loading="lazy">
+      <figcaption><b>Generated edit screen.</b> A seeded roadmap task loads in a native form with custom async Mark Done and Reopen actions next to Save, Delete, and Back.</figcaption>
+    </figure>
+    <figure class="shot">
+      <div class="bar"><span class="dots"><i></i><i></i><i></i></span><span class="url">railui · tasks.new — validation</span><span class="tag">RUNTIME · 1240×800</span></div>
+      <img src="railui/img/runtime-error-1240x800.png" width="1240" height="800" alt="Railui runtime validation error state with a red banner saying Please fix the highlighted fields and inline Title is required and Phase is required messages." loading="lazy">
+      <figcaption><b>Validation blocks bad saves.</b> Saving with empty required fields keeps the form open, shows a red banner, and puts each field error in its label row.</figcaption>
+    </figure>
+    <figure class="shot">
+      <div class="bar"><span class="dots"><i></i><i></i><i></i></span><span class="url">railui · new task — clean form</span><span class="tag">RUNTIME · 1240×800</span></div>
+      <img src="railui/img/runtime-new-1240x800.png" width="1240" height="800" alt="Railui runtime New Task form with empty Title and Phase fields, default status planned, priority 2, Details text area, and Save and Back buttons." loading="lazy">
+      <figcaption><b>Generated new screen.</b> Defaults from the schema are filled in, labels are readable, and Save/Back sit in a clean row.</figcaption>
+    </figure>
+    <figure class="shot">
+      <div class="bar"><span class="dots"><i></i><i></i><i></i></span><span class="url">railui-studio · dirty close prompt</span><span class="tag">STUDIO · 1400×900</span></div>
+      <img src="railui/img/studio-close-prompt-1400x900.png" width="1400" height="900" alt="Studio dimmed behind an Unsaved changes dialog asking Save changes to posts.list before closing with Save & Close, Discard & Close, and Cancel buttons." loading="lazy">
+      <figcaption><b>Close guard.</b> Closing a dirty Studio window opens the Save &amp; Close / Discard &amp; Close / Cancel prompt. Escape cancels.</figcaption>
+    </figure>
+  </div>
+  <p style="margin-top:16px;font-size:13px"><a href="https://github.com/Bindles/railui/tree/main/docs/screenshots">See all screenshots and captures</a> · <a href="https://github.com/Bindles/railui/blob/main/docs/visual-review.md">Read the visual review</a></p>
+</section>
+
+<section class="wrap section tight">
+  <div class="head">
+    <div><p class="kicker">Post-1.0 progress</p><h2>The core loop grew up after launch.</h2></div>
+    <p>19 of 27 roadmap candidates are done as of 2026-12-18, with 2 more partially done. The seeded tasklist has 36 tasks: 28 done (9 shipped milestones + 19 candidates) and 8 planned.</p>
+  </div>
+  <div class="grid-2">
+    <article class="card"><span class="n">Data and modeling</span><h3>Relations, joins, and trash.</h3><p>Single-valued relations add constraints, indexes, joined display values, and reference checks. Soft delete adds nullable timestamp columns, partial unique indexes, trash list/get/restore/purge, and runtime Trash + Restore UI. Additive field migrations handle new fields, unique/searchable changes, and enabling soft delete.</p></article>
+    <article class="card"><span class="n">Search</span><h3>Weights, CJK trigrams, fallback.</h3><p><code>search_weight</code> orders results by weighted BM25 unless a column sort is active. New migrations create a <code>unicode61</code> index and a <code>trigram</code> index; 3+ character CJK terms use trigrams, while short terms and old databases use a safe bound-parameter fallback scan.</p></article>
+    <article class="card"><span class="n">Builder UX</span><h3>Studio edits screens and schema.</h3><p>New/Rename/Delete screens, + Resource, + Field, and Rename table all use the same codegen pipeline as the CLI. Schema writes require a clean screen and unchanged <code>schema.json</code>; partial failures reload state; table rename moves default screen files/ids and preserves rows and search data through its migration.</p></article>
+    <article class="card"><span class="n">Dev loop + verification</span><h3>Measured, with limits written down.</h3><p>Content-hash reload settles two-step saves, retries broken files, and shows a restart notice on live <code>schema.json</code> edits. Cold start measured under 300 ms; reloads under 200 ms on the test host; search median about 4.1 ms over 100,000 rows, with CJK fallback latency still unmeasured.</p></article>
+  </div>
+  <div class="links">
+    <a class="btn small" href="railui/blog.html">Read the post-1.0 field notes →</a>
+    <a class="btn small ghost" href="https://github.com/Bindles/railui/blob/main/docs/ROADMAP.md">Roadmap</a>
+    <a class="btn small ghost" href="https://github.com/Bindles/railui/blob/main/CHANGELOG.md">Changelog</a>
+  </div>
+</section>
+
+<section class="wrap section tight">
   <div class="columns">
     <div class="copy">
-      <p class="kicker">Live screen reload, honestly</p>
-      <h2>Valid screens swap in place. Rust restarts today.</h2>
-      <p>The runtime watches <code>screens/*.json</code>, fingerprints each file by a 64-bit FNV-1a content hash, and polls every 100 ms. Valid edits swap the whole screen map in memory. Invalid JSON or validation errors keep the last good screens and show a banner naming the file and message.</p>
+      <p class="kicker">How it fits together</p>
+      <h2>Schema to Studio to a native window.</h2>
+      <p>railui keeps the source of truth in plain files you can read and diff: <code>schema.json</code>, <code>screens/*.json</code>, <code>migrations/*.sql</code>, and Rust generated models. The runtime and Studio both load and validate those same files.</p>
       <ul>
-        <li><strong>Live now:</strong> list, new, and edit screen JSON. Same-size rewrites are detected even when the modification time does not change.</li>
-        <li><strong>Restart for now:</strong> <code>schema.json</code>, migrations, Rust code, and <code>Cargo.toml</code>.</li>
-        <li><strong>Reload hardening:</strong> an 80 ms settling window avoids error flashes from two-step saves; broken files retry about every 500 ms; a live <code>schema.json</code> edit shows a restart notice and never runs migrations. Valid reloads measured under 200 ms on the test host (worst 140.24 ms across output sizes and 6 CPU hogs); other compositors remain unverified.</li>
-        <li><strong>Iron-informed roadmap:</strong> Rust action hot swap is still planned. It would use a worker <code>cdylib</code> behind a stable C ABI and JSON envelope, with a failed build keeping the old generation serving.</li>
-        <li><strong>Measured, not assumed:</strong> 129 workspace tests pass, including same-size, unchanged-mtime watcher and weighted/CJK search tests. See <a href="https://github.com/Bindles/railui/blob/main/docs/search.md">search design</a> and <a href="https://github.com/Bindles/railui/blob/main/docs/performance.md">performance notes</a>.</li>
+        <li><strong>Core:</strong> schema and screen documents, validation, grid math, loaders, atomic writes.</li>
+        <li><strong>Data:</strong> SQLite migrations, CRUD, relations, soft delete/trash, FTS5 search, sorting, paging, benchmark.</li>
+        <li><strong>Codegen:</strong> project template, resource generator, additive/rename/soft-delete migrations, default screens, models.</li>
+        <li><strong>Runtime:</strong> native GPUI shell, CRUD actions, custom Rust actions, live screen watcher.</li>
+        <li><strong>Studio:</strong> separate builder binary with pure testable state and a GPUI window.</li>
+        <li><strong>CLI + UI:</strong> the <code>railui</code> command and the pinned GPUI wrapper/theme/widgets.</li>
       </ul>
-      <p style="margin-top:20px"><a href="https://github.com/Bindles/railui/blob/main/docs/hot-reload.md">Hot-reload design</a> · <a href="https://github.com/Bindles/railui/blob/main/docs/limitations.md">Limitations</a> · <a href="https://github.com/Bindles/railui/blob/main/docs/quickstart.md">Quick start</a></p>
+      <div class="links">
+        <a class="btn small blue" href="railui/how-and-why.html">How and why, in depth →</a>
+        <a class="btn small ghost" href="https://github.com/Bindles/railui/blob/main/docs/architecture.md">Architecture doc</a>
+      </div>
     </div>
     <div class="terminal">
       <div class="term-head"><span class="dots"><i></i><i></i><i></i></span><span>~/railui</span><span></span></div>
@@ -100,30 +214,52 @@
 <span class="p">$</span> <span class="c">railui generate resource Post \</span>
 <span class="c">    title:text:required:searchable:weight=4 \</span>
 <span class="c">    body:long_text:searchable published:boolean:default=false</span>
+<span class="p">$</span> <span class="c">railui generate resource Category name:text:required:unique</span>
+<span class="p">$</span> <span class="c">railui generate resource Post title:text:required:searchable \</span>
+<span class="c">    category:integer:references=Category:display=name --alter</span>
 <span class="p">$</span> <span class="c">railui dev</span>
 <span class="n"># native window opens on the Posts list</span>
 <span class="p">$</span> <span class="c">railui studio --screen posts.list</span>
 <span class="n"># save a screen; the running app reloads valid edits</span>
-<span class="ok">129 tests · Apache-2.0 · local SQLite · no webview</span></pre>
+<span class="ok">170 tests · Apache-2.0 · local SQLite · no webview</span></pre>
     </div>
   </div>
 </section>
-<section class="wrap section" style="padding-top:0">
+
+<section class="wrap section tight">
   <div class="status">
     <p class="kicker">Honest status</p>
     <h2>1.0 is useful and early. Here is the edge.</h2>
     <ul class="status-grid">
-      <li><strong>Platform:</strong> Linux only. Wayland is tested; an X11 client smoke test passes under Xwayland, but a native Xorg desktop is unverified.</li>
-      <li><strong>Input + a11y:</strong> the accessibility audit records gaps; IME, clipboard, focus traversal, date picker, and screen-reader behavior remain unverified. Studio has keyboard shortcuts with input-focus protection; the runtime keyboard-only CRUD path is incomplete.</li>
-      <li><strong>Performance:</strong> idle memory misses the 100 MB target (about 183 MiB RSS on the test host). Cold start measured under 300 ms with app/project cache eviction. Data-layer search median is 4.1 ms over 100,000 rows (idle, test host; normal Latin path, not CJK fallback). Reload timings are capture-return upper bounds on one host. Scroll frame pacing and the 30 ms save target remain unproven.</li>
-      <li><strong>Data model:</strong> no relations, auth, multi-user mode, sync, or server. No soft delete. Search has per-field weights, CJK substring search, and a fallback scan for short CJK terms; no fuzzy matching, stemming, synonyms, or per-query weights.</li>
-      <li><strong>Packaging:</strong> no crates.io publication yet. <code>railui new --vendor</code> creates a self-contained project template, and the runtime finds its project folder from the executable directory or its ancestors.</li>
-      <li><strong>Studio:</strong> keyboard shortcuts, unsaved-edit recovery snapshots, and a close-window Save / Discard / Cancel prompt are in place. Single selection, screens only, no schema editing.</li>
+      <li><strong>Platform:</strong> Linux only. Wayland is tested; X11 passes an isolated Xwayland smoke plus Studio X11 captures. A native Xorg desktop is unverified.</li>
+      <li><strong>Input + a11y:</strong> the accessibility audit records gaps. IME, clipboard, focus traversal, date picker, and screen-reader behavior remain unverified. Studio shortcuts cover Save, Undo/Redo, Delete, and Escape; runtime keyboard-only CRUD is incomplete.</li>
+      <li><strong>Performance:</strong> idle memory misses the 100 MB target (about 183 MiB RSS on the test host). Cold start measured under 300 ms with cache eviction; valid reloads under 200 ms on one host; search median about 4.1 ms over 100,000 rows on the normal Latin path. Scroll pacing and the 30 ms save target remain unproven.</li>
+      <li><strong>Data model:</strong> single-user local SQLite only: no auth, multi-user, sync, server, or web access. Relations are single-valued many-to-one; no many-to-many or cascades. There is no audit log or retention policy for trash.</li>
+      <li><strong>Schema editing:</strong> Studio adds resources/fields and renames a table, but does not delete resources or fields, change field type/required/default, edit relations/soft-delete/search weights, add extra screen ids, or run migrations. Run <code>railui migrate</code> and restart after schema changes.</li>
+      <li><strong>Packaging:</strong> source builds and a Linux x86_64 release tarball; no crates.io publication, installer, or auto-update. <code>railui new --vendor</code> creates a self-contained project template, and apps find their project folder from the executable or its ancestors.</li>
     </ul>
     <p class="more">Read the full <a href="https://github.com/Bindles/railui/blob/main/docs/limitations.md">limitations</a> and <a href="https://github.com/Bindles/railui/blob/main/docs/performance.md">performance notes</a> before using railui for real data.</p>
   </div>
 </section>
+
+<section class="wrap section tight" id="docs">
+  <div class="head">
+    <div><p class="kicker">Documentation</p><h2>Everything is written down.</h2></div>
+    <p>Start with the quick start, then read the design notes for the parts you rely on. The docs name what is verified, what is measured, and what remains unverified.</p>
+  </div>
+  <div class="grid-3">
+    <article class="card"><span class="n">Start</span><h3><a href="https://github.com/Bindles/railui/blob/main/docs/quickstart.md">Quick start</a></h3><p>Build the CLI, create a project outside the checkout, generate resources, open the app, and edit screens in Studio.</p></article>
+    <article class="card"><span class="n">Author</span><h3><a href="https://github.com/Bindles/railui/blob/main/docs/cli.md">CLI reference</a></h3><p>Every command and flag: <code>new</code>, <code>generate resource</code>, <code>dev</code>, <code>studio</code>, <code>migrate</code>, <code>build</code>, <code>doctor</code>, <code>bench</code>.</p></article>
+    <article class="card"><span class="n">Model</span><h3><a href="https://github.com/Bindles/railui/blob/main/docs/schema-format.md">Schema format</a></h3><p>Resources, fields, types, defaults, search weights, relation metadata, and soft-delete settings.</p></article>
+    <article class="card"><span class="n">Builder</span><h3><a href="https://github.com/Bindles/railui/blob/main/docs/studio.md">Studio guide</a></h3><p>Grid rules, inspector, keyboard shortcuts, recovery, conflicts, screens, schema dialogs, and table renames.</p></article>
+    <article class="card"><span class="n">Runtime</span><h3><a href="https://github.com/Bindles/railui/blob/main/docs/screen-format.md">Screen format</a></h3><p>The JSON shape for list/new/edit screens, node kinds, layout rectangles, and actions.</p></article>
+    <article class="card"><span class="n">Design</span><h3><a href="railui/how-and-why.html">How and why</a></h3><p>Why the framework exists, how the pieces work, and the tradeoffs behind the design.</p></article>
+  </div>
+</section>
 </main>
-<footer class="foot"><div class="wrap"><span>Built by <a href="https://github.com/Bindles">Bindles</a> · v1.0.0 · Apache-2.0</span><span><a href="https://github.com/Bindles/railui">GitHub</a> · <a href="https://github.com/Bindles/railui/releases/tag/v1.0.0">Release</a> · <a href="railui-1-0.html">Launch note</a> · <a href="./">Project map</a></span></div></footer>
+<footer class="foot"><div class="wrap">
+  <span>Built by <a href="https://github.com/Bindles">Bindles</a> · railui 1.0.0 + post-1.0 waves · Apache-2.0</span>
+  <span><a href="railui/demo.html">Live demo</a> · <a href="railui/how-and-why.html">How &amp; why</a> · <a href="railui/blog.html">Blog</a> · <a href="https://github.com/Bindles/railui">GitHub</a> · <a href="https://github.com/Bindles/railui/releases/tag/v1.0.0">Release</a> · <a href="./">Project map</a></span>
+</div></footer>
 </body>
 </html>

@@ -1,0 +1,194 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>railui field notes: 1.0 to relations, trash, and schema-editing Studio · Bindles</title>
+<meta name="description" content="Field notes from three days of building railui after 1.0: the tasklist wave, X11 and timing checks, relations and joins, soft delete and trash, and Studio screens, schema editing, and real table renames — with measurements, screenshots, and open limits.">
+<meta name="author" content="Bindles">
+<meta name="theme-color" content="#f4f1e9">
+<link rel="canonical" href="https://bindles.github.io/railui/blog.html">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='16' fill='%2314212a'/%3E%3Crect x='8' y='9' width='16' height='3' rx='1.5' fill='%23f4f1e9'/%3E%3Crect x='8' y='15' width='10' height='3' rx='1.5' fill='%238fd0ad'/%3E%3Crect x='8' y='21' width='13' height='3' rx='1.5' fill='%23f4f1e9'/%3E%3C/svg%3E">
+<meta property="og:type" content="article">
+<meta property="og:title" content="railui field notes: 1.0 to relations, trash, and schema-editing Studio">
+<meta property="og:description" content="Three days of post-1.0 work on the native Rust CRUD framework: what shipped, how it works, what was measured, and what is still open.">
+<meta property="og:url" content="https://bindles.github.io/railui/blog.html">
+<meta property="og:image" content="https://bindles.github.io/railui/img/studio-selected-1400x900.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="railui.css">
+</head>
+<body>
+<header class="top"><div class="wrap">
+  <a class="brand" href="../railui.html"><span class="mark"></span>railui <small>field notes</small></a>
+  <nav class="topnav" aria-label="Main">
+    <a href="../railui.html">Project</a>
+    <a href="demo.html">Live demo</a>
+    <a href="how-and-why.html">How &amp; why</a>
+    <a href="https://github.com/Bindles/railui">GitHub</a>
+  </nav>
+</div></header>
+<main>
+<header class="narrow post-head">
+  <p class="eyebrow">Field notes · 2026-12-18 · Bindles</p>
+  <h1>From 1.0 to relations, trash, and <em>schema-editing</em> Studio in three days.</h1>
+  <p class="lede">railui 1.0 shipped on 2026-12-16 with 82 passing tests and a long honest list of limits. Three days later the workspace has 170 tests, 19 of 27 post-1.0 roadmap candidates done, and two more partially done. This is the full work log — features, screenshots, numbers, and the edges that are still open.</p>
+  <div class="meta"><span class="pill">170 tests</span><span class="pill">19 / 27 candidates done</span><span class="pill green">28 / 36 tasks done</span><span class="pill">Rust + GPUI</span><span class="pill">SQLite + FTS5</span></div>
+</header>
+<article class="narrow post-body prose">
+  <figure class="shot">
+    <div class="bar"><span class="dots"><i></i><i></i><i></i></span><span class="url">railui · roadmap example · tasks.list</span><span class="tag">NATIVE GPUI · 1240×800</span></div>
+    <img src="img/railui-runtime-list.png" width="1240" height="800" alt="The railui runtime Tasks list for the roadmap example, showing seeded tasks with phases, statuses, priority and a search input.">
+    <figcaption><b>The roadmap example is the project's own dashboard.</b> It is a normal railui app: <code>examples/roadmap</code>, seeded from <code>docs/ROADMAP.md</code> with 36 tasks. The runtime window is 1240×800 and was captured as an X11 client under Xwayland.</figcaption>
+  </figure>
+
+  <h2>Where the three days went</h2>
+  <p>The 1.0 release proved a narrow loop: schema to SQLite to generated screens to a native window, with a freeform Studio and live screen reload. The roadmap after 1.0 was grouped so reliability and honest coverage came before new surface area. Two waves ran on 2026-12-17, then two more on 2026-12-18, and a final Studio screen/schema wave closed the day. Each wave updated the roadmap seed that railui's own example app displays, so the app's task list grew from 18 shipped items to 36 and the done count climbed with it.</p>
+  <div class="timeline">
+    <article>
+      <span class="when">2026-12-16 · 1.0.0</span>
+      <h3>First release: the native CRUD loop.</h3>
+      <p>Seven crates, Linux/Wayland, local SQLite, generated list/new/edit screens, freeform Studio, Rust actions, content-hash live screen reload, CLI, release tarball and checksum. 82 workspace tests at the tag; the roadmap example and extra core tests raised that to 89 the same day.</p>
+    </article>
+    <article>
+      <span class="when">2026-12-17 · verification and dev-loop wave · 129 tests</span>
+      <h3>Prove the desktop loop, measure it, and tighten the hot path.</h3>
+      <p>An isolated Sway + Xwayland session passed as a pure X11 client (not native Xorg); default-size screenshots were captured and a clipped per-field validation message was fixed; Studio got keyboard shortcuts, recovery snapshots, and a dirty-close prompt; accessibility gaps were audited; cold start, reload, search-tail, and UI timing harnesses were built. Search gained field weights and CJK trigram search; custom actions gained repository access and async execution; <code>--alter</code> field migrations landed; <code>--vendor</code> and portable project-folder discovery removed the build-path dependency.</p>
+    </article>
+    <article>
+      <span class="when">2026-12-18 · data and modeling wave · 146 → 163 tests</span>
+      <h3>Relations, then soft delete and trash.</h3>
+      <p>Single-valued many-to-one relations added foreign keys, indexes, joined display values, <code>MissingReference</code> and <code>ReferenceInUse</code> guards. Soft delete added opt-in trash columns, partial unique indexes, restore/purge semantics, and runtime Trash/Restore UI. Tests grew by 17 for relations and 17 more for soft delete.</p>
+    </article>
+    <article>
+      <span class="when">2026-12-18 · builder UX wave · 170 tests</span>
+      <h3>Studio edits screens and schema — including a real table rename.</h3>
+      <p>New/Rename/Delete screens, + Resource, + Field, and Rename table all call the same code generator as the CLI. <code>rename_resource_table</code> moves the default screen files and ids to the new table name and writes a migration that drops old generated triggers, FTS tables, and indexes, runs <code>ALTER TABLE</code>, and recreates them while keeping rows. The final wave added 7 Studio integration tests and captured the new dialogs in a live window.</p>
+    </article>
+  </div>
+
+  <h2>What shipped in the 2026-12-17 wave</h2>
+  <h3>Search: weights, trigrams, and an honest fallback</h3>
+  <p>Searchable fields now accept <code>search_weight</code> in <code>schema.json</code> or <code>:weight=&lt;n&gt;</code> on the CLI. With search active and no column sort, queries order by weighted <code>bm25(...) ASC, id DESC</code>; clicking a column header overrides relevance. New migrations generate a second FTS5 table with the <code>trigram</code> tokenizer alongside <code>unicode61</code>, so 3+ character CJK terms match substrings inside longer text. One- and two-character terms and pre-trigram databases use a bound-parameter substring scan, so old projects keep working without a forced migration. There is no fuzzy matching, stemming, or synonym layer.</p>
+  <h3>Field edits on existing resources</h3>
+  <p><code>railui generate resource ... --alter</code> adds fields and changes unique/searchable/in-list flags while preserving existing labels and screens. New required fields need a default. New unique fields cannot use a non-null default, because existing rows would all get the same value. Dropping a field, changing its type/required/default, or changing the table is refused with hand-written migration guidance rather than guessed at.</p>
+  <h3>Async actions and repository access</h3>
+  <p>Custom actions can open an owned connection to the project database (<code>ActionTask::open_repository()</code>) and register async futures on GPUI's background executor. Stale results after navigation, a newer action, or a reload are ignored. The roadmap example's Mark Done and Reopen actions use this path. Limits: work is not cancelled, there is no cancel or progress UI, an async <code>Refresh</code> drops unsaved form edits, and Rust action hot swap is still planned.</p>
+  <h3>Studio shortcuts, recovery, and the close guard</h3>
+  <p><code>Ctrl+S</code> saves even while an input is focused; <code>Ctrl+Z</code>, <code>Ctrl+Shift+Z</code>/<code>Ctrl+Y</code>, <code>Delete</code>/<code>Backspace</code>, and <code>Escape</code> work outside text inputs. Dirty screens write recovery snapshots under <code>.railui/recovery/</code> about every 300 ms and restore valid snapshots on open; saving, discarding, reloading, or switching clears them. Closing a dirty window opens Save &amp; Close / Discard &amp; Close / Cancel, and Escape cancels.</p>
+  <div class="shots">
+    <figure class="shot">
+      <div class="bar"><span class="dots"><i></i><i></i><i></i></span><span class="url">railui-studio · conflict state</span><span class="tag">STUDIO · 1400×900</span></div>
+      <img src="img/studio-conflict-1400x900.png" width="1400" height="900" alt="Studio showing the Unsaved badge, the red conflict message File changed on disk. Choose Overwrite or Discard, and both action buttons." loading="lazy">
+      <figcaption><b>Conflict, not silent loss.</b> Dirty edits plus an external file change need an explicit Overwrite or Discard.</figcaption>
+    </figure>
+    <figure class="shot">
+      <div class="bar"><span class="dots"><i></i><i></i><i></i></span><span class="url">railui-studio · dirty close prompt</span><span class="tag">STUDIO · 1400×900</span></div>
+      <img src="img/studio-close-prompt-1400x900.png" width="1400" height="900" alt="Unsaved changes dialog asking whether to save posts.list before closing, with Save &amp; Close, Discard &amp; Close, and Cancel." loading="lazy">
+      <figcaption><b>Close guard.</b> The prompt is part of the same safety net as recovery snapshots and conflict handling.</figcaption>
+    </figure>
+  </div>
+
+  <h2>Relations and joins (2026-12-18, 17 new tests)</h2>
+  <p>An integer field can name a target resource with <code>:references=&lt;Resource&gt;</code> and an optional display field with <code>:display=&lt;field&gt;</code>. The default display is the target's first <code>text</code>/<code>long_text</code> field; an explicit display must be text-like, and the target must exist. Self-references are allowed.</p>
+  <ul>
+    <li><strong>Schema:</strong> generated create migrations emit SQLite <code>REFERENCES &lt;target_table&gt;("id")</code> constraints and <code>railui_ix_&lt;table&gt;_&lt;field&gt;</code> indexes.</li>
+    <li><strong>Writes:</strong> insert/update validate the target id inside the transaction and return a field error with code <code>MissingReference</code>.</li>
+    <li><strong>Deletes:</strong> delete checks references and deletes in one transaction, refusing referenced rows with <code>ReferenceInUse</code> (self-references exclude the row being deleted).</li>
+    <li><strong>Reads:</strong> list, search, paging, sort, get, insert, and update results include a derived <code>railui_display_&lt;field&gt;</code> value from a correlated subquery. List table cells show the joined display, with <code>#&lt;id&gt;</code> and <code>—</code> fallbacks.</li>
+    <li><strong>Alter:</strong> <code>--alter</code> adds optional relation fields without a default, preserves omitted relation metadata, refuses changing <code>references</code>, and treats a display-only change as schema-only.</li>
+  </ul>
+  <p><strong>Still open:</strong> relations are single-valued many-to-one only. There is no cascade, relation picker in forms (forms edit the numeric id as text), relation filter, or relation search index. Large-table join and delete cost is not benchmarked.</p>
+
+  <h2>Soft delete, trash, and audit timestamps (2026-12-18, 17 new tests)</h2>
+  <p>Set <code>soft_delete: true</code> in <code>schema.json</code>, or pass <code>--soft-delete</code> to <code>railui generate resource</code>. The generated migration adds nullable <code>deleted_at TEXT</code> and <code>restored_at TEXT</code> columns. <code>deleted_at</code> and <code>restored_at</code> are reserved system names and read-only on writes. Every unique index on that resource becomes partial with <code>WHERE "deleted_at" IS NULL</code>, so a trashed row never blocks a new active row with the same value.</p>
+  <ul>
+    <li>Active list, count, get, search, and FTS paths filter trashed rows out. <code>list_trashed</code>, <code>get_any</code>, <code>restore</code>, and <code>purge</code> handle the trash.</li>
+    <li><code>delete</code> soft-deletes an active row in one transaction (with the existing reference guard). <code>update</code> on a trashed row returns <code>RecordInTrash</code>. References to trashed targets fail with <code>MissingReference</code>.</li>
+    <li><code>restore</code> clears <code>deleted_at</code>, records <code>restored_at</code>, and checks active unique conflicts. Rows trashed while referenced still block deleting the target until restored or purged.</li>
+    <li>The runtime list gets a <strong>Trash</strong> / <strong>Back to records</strong> toggle, a <code>— Trash</code> title, <code>Trash is empty</code>, a banner on trashed edit screens, a Restore button, blocked Save, and a two-click permanent purge.</li>
+    <li><code>--alter --soft-delete</code> enables soft delete on an existing resource and recreates its unique indexes as partial. Omitting the flag preserves the existing setting; the generator does not disable it.</li>
+  </ul>
+  <div class="callout amber"><p><strong>Honest status:</strong> soft delete has 17 new automated tests, and the browser demo on this site simulates the Trash toggle, Restore, and purge confirmation. The native runtime's trash chrome was <em>not</em> captured in a live desktop window, and large-table query/restore cost is not benchmarked. There is no audit log beyond the four timestamps, no retention policy, and no bulk empty-trash action.</p></div>
+
+  <h2>Studio screens, schema editing, and table rename (2026-12-18, 170 tests total)</h2>
+  <p>Studio 1.0 edited existing screens only. The last wave added a real management layer without creating a second source of truth: every button calls the same code generator as the CLI.</p>
+  <ul>
+    <li><strong>New screen:</strong> lists every missing default list/new/edit screen (<code>&lt;table&gt;.list</code>, <code>.new</code>, <code>.edit</code>) and writes the chosen one through <code>render_default_screens</code>, then opens it.</li>
+    <li><strong>Rename screen:</strong> edits only the screen title and marks it dirty for Save; ids and file names stay <code>&lt;table&gt;.&lt;kind&gt;</code>.</li>
+    <li><strong>Delete screen:</strong> confirms, removes the file and recovery snapshot, and opens the next screen. It refuses dirty screens, changed-on-disk files (<code>ExternalChange</code>), and deleting the last screen (<code>LastScreen</code>).</li>
+    <li><strong>+ Resource:</strong> name, optional table, first field, and type. Calls <code>generate_resource</code>, writing <code>schema.json</code>, a migration, default screens, and Rust models.</li>
+    <li><strong>+ Field:</strong> name, optional default, type, and Required/Unique/Searchable/In list flags. Calls <code>alter_resource</code> with the same default/flag rules as the CLI. Default parsing and type cycling live in GPUI-free <code>FieldDraft</code> helpers with tests.</li>
+    <li><strong>Rename table:</strong> calls the new <code>railui_codegen::rename_resource_table</code>. It rewrites screen ids and files from <code>&lt;old_table&gt;.&lt;kind&gt;</code> to <code>&lt;new_table&gt;.&lt;kind&gt;</code>, updates <code>schema.json</code>, and writes <code>NNNN_rename_&lt;old_table&gt;.sql</code>. The migration drops old generated triggers, FTS tables, and indexes, runs <code>ALTER TABLE … RENAME TO …</code>, recreates indexes, triggers, and FTS objects under the new name, and regenerates models. Existing rows and search data survive; Studio moves the open screen to its new id when needed.</li>
+  </ul>
+  <p><strong>Safety rules:</strong> schema writes require a clean current screen and an unchanged <code>schema.json</code> (<code>SchemaChanged</code>). If a codegen write fails partway through, Studio re-reads schema and screen entries from disk instead of keeping stale state. Migrations are never applied by Studio: run <code>railui migrate</code> and restart the app, and the running runtime only shows a restart notice when <code>schema.json</code> changes.</p>
+  <figure class="shot">
+    <div class="bar"><span class="dots"><i></i><i></i><i></i></span><span class="url">railui-studio · schema panel and selected Search node</span><span class="tag">STUDIO · 1400×900</span></div>
+    <img src="img/studio-selected-1400x900.png" width="1400" height="900" alt="Studio with Screens New/Rename/Delete, Schema panel showing Post (posts) with + Field and Rename table, components, canvas with selected Search, and inspector." loading="lazy">
+    <figcaption><b>Current Studio at 1400×900.</b> Screens and schema sit above the component palette; selection, resize handles, layers, and inspector work as before. Refreshed capture from 2026-12-18.</figcaption>
+  </figure>
+  <div class="shots">
+    <figure class="shot">
+      <div class="bar"><span class="dots"><i></i><i></i><i></i></span><span class="url">New resource dialog</span><span class="tag">STUDIO · 1400×900</span></div>
+      <img src="img/studio-new-resource-1400x900.png" width="1400" height="900" alt="New resource dialog with resource name, optional table, first field name, type button, and Create resource." loading="lazy">
+      <figcaption><b>New resource.</b> Writes schema, create migration, default screens, and models; migrations still need <code>railui migrate</code>.</figcaption>
+    </figure>
+    <figure class="shot">
+      <div class="bar"><span class="dots"><i></i><i></i><i></i></span><span class="url">Add field dialog</span><span class="tag">STUDIO · 1400×900</span></div>
+      <img src="img/studio-add-field-1400x900.png" width="1400" height="900" alt="Add field dialog with name, optional default, type, and Required, Unique, In list, Searchable toggles." loading="lazy">
+      <figcaption><b>Add field.</b> Same validation as the CLI, including required-default and unique-default rules.</figcaption>
+    </figure>
+    <figure class="shot">
+      <div class="bar"><span class="dots"><i></i><i></i><i></i></span><span class="url">Rename table dialog</span><span class="tag">STUDIO · 1400×900</span></div>
+      <img src="img/studio-rename-table-1400x900.png" width="1400" height="900" alt="Rename table dialog explaining that screen files and ids move and a migration renames the table, indexes, triggers, and FTS objects." loading="lazy">
+      <figcaption><b>Rename table.</b> A real table rename that keeps rows and FTS data, not a label change.</figcaption>
+    </figure>
+    <figure class="shot">
+      <div class="bar"><span class="dots"><i></i><i></i><i></i></span><span class="url">New screen dialog</span><span class="tag">STUDIO · 1400×900</span></div>
+      <img src="img/studio-new-screen-1400x900.png" width="1400" height="900" alt="New screen dialog listing the missing default screen Post — new screen." loading="lazy">
+      <figcaption><b>New screen.</b> Only missing default screens are listed; extra custom screen ids remain out of scope.</figcaption>
+    </figure>
+  </div>
+  <p><strong>Still open in Studio:</strong> schema edits are additive except table rename. There is no resource or field delete, no field type/required/default/relation/soft-delete/search-weight editing, no extra screen ids, and no independent screen file rename. Dialogs and controls are pointer-driven apart from the existing shortcuts and input-focus rules, and keyboard-only Studio editing and runtime CRUD remain incomplete. Accessibility gaps are documented in <code>docs/accessibility.md</code>.</p>
+
+  <h2>What the measurements say — and what they do not</h2>
+  <table>
+    <thead><tr><th>Area</th><th>Result on the test host</th><th>Limit</th></tr></thead>
+    <tbody>
+      <tr><td><strong>Workspace tests</strong></td><td>170 passed, 0 failed; <code>cargo fmt --all --check</code> and <code>cargo check --workspace --all-targets --locked</code> clean.</td><td>Does not prove window launch, input, visual layout, or real-desktop behavior.</td></tr>
+      <tr><td><strong>Cold start</strong></td><td>Evicted app/project files: median 140.31 ms, max 162.54 ms over 10 release <code>shop</code> trials; all 33 runs under 300 ms.</td><td>Shared-library cache, OS-wide cache drop, GPU scanout unverified.</td></tr>
+      <tr><td><strong>Screen reload</strong></td><td>Valid reloads all under 200 ms (worst 140.24 ms) across 1280×800, 1600×1000, and 6 CPU hogs; invalid banner max 207.33 ms including the 80 ms settle window.</td><td>Other compositors, slower machines, and large screen definitions unverified; capture-return upper bound.</td></tr>
+      <tr><td><strong>Search (100k rows, Latin)</strong></td><td>Post-weighting rerun: idle median 4.099 ms / max 48.974 ms; 6 hogs median 3.800 ms / max 38.826 ms; 12 hogs median 3.506 ms / max 38.461 ms; all 600 samples under 50 ms.</td><td>No CJK fallback scan latency, trigram write cost, non-default weights, or real desktop session measured.</td></tr>
+      <tr><td><strong>UI timing</strong></td><td>Keystroke-to-pixel median 32.72 ms; save-to-visible median 72.34 ms; scroll-to-repaint median 42.74 ms over 125 rows.</td><td>Capture-return upper bounds on one host; 60 fps scroll pacing and the 30 ms save target remain unproven.</td></tr>
+      <tr><td><strong>Idle memory</strong></td><td>About 183 MiB RSS on the test host at 1.0; PSS varied roughly 98–112 MiB.</td><td>Misses the 100 MB target on RSS; GPUI/driver footprint dominates. Still planned.</td></tr>
+    </tbody>
+  </table>
+  <p>Full raw samples and methods live in <code>docs/performance.md</code>. The visual review records every screenshot that was actually viewed, including the refreshed 2026-12-18 captures; states that were not captured are listed as unverified instead of implied.</p>
+
+  <h2>Tasklist status after the wave</h2>
+  <div class="grid-2">
+    <article class="card"><span class="n">Done</span><h3>19 of 27 candidates.</h3><p>X11 smoke, accessibility audit, Studio shortcuts, state screenshot review, timing harness, schema safety, development loop, cold start, search tail investigation, relations, field edit migrations, async actions, search weights/CJK, soft delete, Studio screens/schema editing and recovery, vendor template, portable resolution, and platform review. Plus 9 shipped 1.0 milestones = 28 done tasks of 36.</p></article>
+    <article class="card"><span class="n">Still planned / partial</span><h3>8 of 36 tasks planned.</h3><p>Watcher hardening (other compositors), reload latency checks (slower machines, larger screens), IME/clipboard/focus/date-picker verification, Rust action hot swap via <code>cdylib</code> generations, idle memory below 100 MB, multi-select/marquee/guides/z-order, more node kinds, and multiple windows or tabs.</p></article>
+  </div>
+  <blockquote><p>The rule that kept this wave honest: if a behavior was not checked, write it down as unverified. That is why the blog post, the roadmap, the limitations page, and the visual review all say “not captured” or “unbenchmarked” where that is true.</p></blockquote>
+
+  <div class="endlinks">
+    <h2>Try it and read the rest</h2>
+    <div class="links">
+      <a class="btn" href="demo.html">Try the live demo →</a>
+      <a class="btn ghost" href="../railui.html">Project page</a>
+      <a class="btn ghost" href="how-and-why.html">How &amp; why</a>
+      <a class="btn ghost" href="https://github.com/Bindles/railui">GitHub source</a>
+      <a class="btn ghost" href="https://github.com/Bindles/railui/blob/main/CHANGELOG.md">Changelog</a>
+      <a class="btn ghost" href="https://github.com/Bindles/railui/blob/main/docs/ROADMAP.md">Roadmap</a>
+      <a class="btn ghost" href="https://github.com/Bindles/railui/blob/main/docs/limitations.md">Limitations</a>
+      <a class="btn ghost" href="https://github.com/Bindles/railui/releases/tag/v1.0.0">Release v1.0.0</a>
+    </div>
+  </div>
+</article>
+</main>
+<footer class="foot"><div class="wrap">
+  <span>Built by <a href="https://github.com/Bindles">Bindles</a> · railui 1.0.0 + post-1.0 · Apache-2.0</span>
+  <span><a href="../railui.html">Project</a> · <a href="demo.html">Live demo</a> · <a href="how-and-why.html">How &amp; why</a> · <a href="https://github.com/Bindles/railui">GitHub</a> · <a href="../">Project map</a></span>
+</div></footer>
+</body>
+</html>

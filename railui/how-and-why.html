@@ -1,0 +1,199 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>railui — how and why · a native CRUD framework in Rust and GPUI</title>
+<meta name="description" content="The engineering story behind railui: why it is a native Rust desktop framework, how schema codegen, SQLite migrations, relations, soft delete, weighted CJK search, live screen reload, and Studio work, and which tradeoffs and limits are deliberate.">
+<meta name="author" content="Bindles">
+<meta name="theme-color" content="#f4f1e9">
+<link rel="canonical" href="https://bindles.github.io/railui/how-and-why.html">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='16' fill='%2314212a'/%3E%3Crect x='8' y='9' width='16' height='3' rx='1.5' fill='%23f4f1e9'/%3E%3Crect x='8' y='15' width='10' height='3' rx='1.5' fill='%238fd0ad'/%3E%3Crect x='8' y='21' width='13' height='3' rx='1.5' fill='%23f4f1e9'/%3E%3C/svg%3E">
+<meta property="og:type" content="article">
+<meta property="og:title" content="railui — how and why">
+<meta property="og:description" content="Why railui is native, how codegen, SQLite, relations, trash, search, live reload, and Studio work, and where the limits are.">
+<meta property="og:url" content="https://bindles.github.io/railui/how-and-why.html">
+<meta property="og:image" content="https://bindles.github.io/railui/img/railui-runtime-list.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="railui.css">
+</head>
+<body>
+<header class="top"><div class="wrap">
+  <a class="brand" href="../railui.html"><span class="mark"></span>railui <small>how &amp; why</small></a>
+  <nav class="topnav" aria-label="Main">
+    <a href="../railui.html">Project</a>
+    <a href="demo.html">Live demo</a>
+    <a href="blog.html">Blog</a>
+    <a href="https://github.com/Bindles/railui">GitHub</a>
+  </nav>
+</div></header>
+<main>
+<header class="narrow post-head">
+  <p class="eyebrow">How and why · 2026-12-18 · Bindles</p>
+  <h1>Why railui is a <em>native</em> CRUD framework, not another web app.</h1>
+  <p class="lede">railui turns a resource schema into a native Rust desktop app with local SQLite, working screens, relations, trash, search, and a visual Studio. This page explains how every layer works, why it is built this way, and which limits are deliberate tradeoffs rather than missing promises.</p>
+  <div class="meta"><span class="pill">Rust</span><span class="pill">GPUI 0.3.0</span><span class="pill">SQLite + FTS5</span><span class="pill">Linux / Wayland</span><span class="pill">Apache-2.0</span><span class="pill green">170 tests</span></div>
+</header>
+<article class="narrow post-body prose">
+  <figure class="shot">
+    <div class="bar"><span class="dots"><i></i><i></i><i></i></span><span class="url">railui-studio · Schema panel and Rename table</span><span class="tag">NATIVE GPUI · 1400×900</span></div>
+    <img src="img/studio-rename-table-1400x900.png" width="1400" height="900" alt="Studio Rename table dialog over the Schema panel, explaining how screen files and ids move and how the migration renames the SQLite table and rebuilds generated indexes and FTS objects.">
+    <figcaption><b>Studio and the schema live next to each other.</b> Screen editing, resource/field creation, and table rename all share the CLI code generator.</figcaption>
+  </figure>
+
+  <h2>Why this exists</h2>
+  <p>Internal tools have a strange shape. A small team needs a form, a table, search, validation, and a local database. Then the tool lives for years. Rails made this kind of app quick to start because conventions did the boring work: a resource definition gave you routing, migrations, models, and views. But a Rails app also assumes an HTTP server, a browser, a process manager, and a JavaScript toolchain.</p>
+  <p><strong>railui asks a narrower question:</strong> what does the Rails loop look like for a single-user internal app that runs as one native desktop window on one machine? No server. No browser tab. No login. Just a schema, a local SQLite file, generated screens, and Rust when custom logic is needed.</p>
+  <div class="callout blue"><p><strong>The goal is not to replace Rails.</strong> It is to keep the productive parts — resources, migrations, generated CRUD, conventions over configuration — and remove the web stack for tools that never needed a network.</p></div>
+
+  <h2>Why native Rust and GPUI</h2>
+  <p>railui draws with <strong>GPUI 0.3.0</strong> through a small wrapper crate, <code>railui-ui</code>. GPUI is Zed's GPU-accelerated UI framework. It gives railui a native window, keyboard and pointer input, text inputs through <code>gpui-component</code>, and a single Rust binary. The runtime has <strong>zero browser or webview dependencies</strong>.</p>
+  <ul>
+    <li><strong>One deployable artifact.</strong> The CLI generates a normal Rust project, and <code>railui build</code> produces one executable plus the project folder it reads at runtime.</li>
+    <li><strong>Fast startup.</strong> Release builds measured under 300 ms from process spawn to first render, including evicted app/project files on the test host.</li>
+    <li><strong>One language across the stack.</strong> Schema tools, SQLite access, UI, actions, and Studio are Rust. Custom actions are ordinary Rust functions.</li>
+    <li><strong>A small surface to pin.</strong> All GPUI imports stay inside <code>railui-ui</code>. GPUI is pre-1.0, so keeping it behind one crate makes future upgrades a contained change.</li>
+  </ul>
+  <p>The cost is honest: GPUI is pre-1.0, the Linux build needs Vulkan and the usual desktop development libraries, and 1.0 is <strong>Linux only</strong>. There is no macOS or Windows build yet. A design that hides those costs would be lying.</p>
+
+  <h2>Why plain files are the source of truth</h2>
+  <p>railui stores a project as files you can read, diff, review, and repair:</p>
+  <div class="grid-3">
+    <article class="card"><span class="n">Schema</span><h3><code>schema.json</code></h3><p>Resources, fields, types, defaults, unique and searchable flags, weights, relations, and soft-delete settings.</p></article>
+    <article class="card"><span class="n">Layout</span><h3><code>screens/*.json</code></h3><p>Freeform nodes on a 24-column grid. One list, new, and edit screen per resource, keyed by the table name.</p></article>
+    <article class="card"><span class="n">History</span><h3><code>migrations/*.sql</code></h3><p>Checksummed SQL files in order. Applied migrations are immutable; corrections are new files.</p></article>
+  </div>
+  <p>There is no hidden project database for Studio, no binary form designer format, and no runtime schema cache outside these files. Generated Rust models live under <code>src/generated/</code> and are regenerated from the schema. The runtime and Studio load and validate the same documents through <code>railui-core</code>.</p>
+  <div class="callout"><p><strong>Why codegen instead of runtime magic?</strong> Generated SQL and Rust are inspectable. When a field changes, you can read the exact <code>ALTER TABLE</code> statement before it runs. When a model changes, <code>cargo check</code> tells you what custom action code needs to update.</p></div>
+
+  <h2>How resource code generation works</h2>
+  <div class="steps">
+    <div class="step"><div class="num">01</div><div><h3>Parse and validate the schema.</h3><p>The CLI parses field specs such as <code>title:text:required:searchable:weight=4</code> into typed fields. Before any file changes, <code>railui-core</code> validates resource names, table names, reserved fields, defaults, relation targets, display fields, unique constraints, and the full candidate schema.</p></div></div>
+    <div class="step"><div class="num">02</div><div><h3>Plan the change.</h3><p>Create writes a create migration. <code>--alter</code> compares old and new fields and plans additive columns, unique-index additions or removals, relation indexes, soft-delete columns, search index changes, and <code>in_list</code> or weight updates. Destructive changes — dropping a field, changing a type, required/default, references, or table — are refused with guidance to write a table-rebuild migration.</p></div></div>
+    <div class="step"><div class="num">03</div><div><h3>Write migrations, screens, models, and schema.</h3><p>Codegen writes the next numbered SQL file, the three default screens for a new resource, generated Rust models, and the updated <code>schema.json</code>. Writes are atomic (temp file then rename). Existing files are not overwritten silently.</p></div></div>
+    <div class="step"><div class="num">04</div><div><h3>Rename the table when asked.</h3><p><code>railui_codegen::rename_resource_table</code> is the real screen-id rename path. It rewrites existing screens from <code>&lt;old_table&gt;.&lt;kind&gt;</code> to <code>&lt;new_table&gt;.&lt;kind&gt;</code>, updates the schema, and writes a <code>NNNN_rename_&lt;old_table&gt;.sql</code> migration. That migration drops old generated triggers, FTS tables, and indexes, runs <code>ALTER TABLE … RENAME TO …</code>, then recreates the indexes, triggers, and FTS objects for the new table name, and rebuilds the search data. Rows stay in the renamed table.</p></div></div>
+  </div>
+  <p><strong>Why additive by default?</strong> SQLite can add a column safely, but dropping or retyping a column needs a careful copy-and-swap migration and a human decision about lost or coerced data. Railui refuses to guess. Because weight-only and <code>display_field</code>-only changes do not touch indexed columns, they update <code>schema.json</code> without a migration.</p>
+
+  <h2>How the data layer works</h2>
+  <p><code>railui-data</code> owns one SQLite connection per app. Databases open with WAL mode. Migrations run in filename order inside transactions and are recorded with SHA-256 checksums, so an edited applied migration fails before any new migration runs. There are no down migrations: fix a mistake with a new file.</p>
+  <h3>Validation and uniqueness</h3>
+  <p>Writes validate field types and required values before SQL runs. Unique fields get generated <code>railui_uq_&lt;table&gt;_&lt;field&gt;</code> indexes; <code>Repository</code> checks duplicates and returns typed errors. Boolean columns are stored as integers with a <code>0/1</code> check. Timestamps are UTC ISO-8601 text with millisecond precision.</p>
+  <h3>Relations</h3>
+  <p>A relation is a single-valued many-to-one link. An integer field with <code>references: "Category"</code> gets a SQLite <code>REFERENCES "categories"("id")</code> constraint and a <code>railui_ix_&lt;table&gt;_&lt;field&gt;</code> index. The target resource must have a text-like display field, resolved from <code>display_field</code> or the first text-like field. Inserts and updates validate that the target exists (<code>MissingReference</code>); deletes refuse a row that is still referenced (<code>ReferenceInUse</code>). List queries join the display value as <code>railui_display_&lt;field&gt;</code> so table cells show a name without a second query. There are no many-to-many relations, cascades, or <code>SET NULL</code> in 1.0.</p>
+  <h3>Soft delete and trash</h3>
+  <p>With <code>soft_delete: true</code>, generated migrations add nullable <code>deleted_at</code> and <code>restored_at</code> columns. Every unique index on that resource becomes partial with <code>WHERE "deleted_at" IS NULL</code>, so a trashed row does not block a new active row with the same value. Active list/get/search reads filter trashed rows out. Delete moves active rows to trash in one transaction; a second Delete on a trashed row purges it. Restore clears <code>deleted_at</code>, records <code>restored_at</code>, and checks active unique conflicts. Update on a trashed row returns <code>RecordInTrash</code>; a relation pointing at a trashed target returns <code>MissingReference</code>. Rows trashed while referenced still block deleting the target until restored or purged.</p>
+  <p><strong>Why not cascade?</strong> Cascading a delete through relations can silently destroy data. Refusing the delete makes the dependency visible; the runtime shows the reference error on the form.</p>
+  <div class="shot">
+    <div class="bar"><span class="dots"><i></i><i></i><i></i></span><span class="url">railui · validation keeps bad saves out</span><span class="tag">RUNTIME · 1240×800</span></div>
+    <img src="img/runtime-error-1240x800.png" width="1240" height="800" alt="Runtime validation error with a red banner and inline required-field errors for Title and Phase." loading="lazy">
+    <figcaption><b>Errors are shown where the fix is.</b> A validation failure keeps the form open, shows a banner, and puts each message in the field label row.</figcaption>
+  </div>
+
+  <h2>How search works and why there are two indexes</h2>
+  <p>Searchable text and long-text fields are indexed by two FTS5 external-content tables, both kept in sync by the same insert, update, and delete triggers:</p>
+  <ul>
+    <li><code>railui_fts_&lt;table&gt;</code> uses <code>unicode61 remove_diacritics 2</code>. It keeps Latin word and prefix behavior. Terms are quoted before they reach FTS5, so operators in user input are treated as text.</li>
+    <li><code>railui_fts_&lt;table&gt;_cjk</code> uses <code>trigram remove_diacritics 2</code>. It matches substrings of three or more characters inside longer CJK spans.</li>
+  </ul>
+  <p>Each searchable field can carry a positive <code>search_weight</code> (default <code>1.0</code>). With search active and no explicit column sort, the query orders by <code>bm25(...) ASC, id DESC</code> with weights in field order. Clicking a column header overrides relevance with that column's sort. Ties fall back to newest id first.</p>
+  <p><strong>Why a fallback scan?</strong> A trigram needs three characters, so one- and two-character CJK terms cannot use the trigram index. Databases created before the trigram table existed do not have it either. Both cases use a bound-parameter substring scan over searchable columns. The fallback is correct but reads columns, so it costs more on large tables. There is no fuzzy matching, stemming, synonym list, or per-query weight override. The benchmark covers the normal Latin path; CJK fallback latency and trigram write cost are not benchmarked yet.</p>
+  <div class="callout amber"><p><strong>Why not a custom tokenizer?</strong> A custom C tokenizer adds build and portability risk. Two standard FTS5 indexes plus a safe fallback need no extension and keep existing databases working without a forced migration.</p></div>
+
+  <h2>How live screen reload works</h2>
+  <p>The runtime watches top-level <code>screens/*.json</code>. About every 100 ms it reads each file and computes a 64-bit FNV-1a content hash. It does not trust modification time or length, so a same-size rewrite in the same timestamp tick is still detected.</p>
+  <ul>
+    <li><strong>Valid edit:</strong> the runtime loads and validates all screens, swaps the in-memory screen map, keeps the current route when it still exists, and shows a green reload notice with the measured time in ms.</li>
+    <li><strong>Invalid edit:</strong> the previous good screens stay active and a red banner names the file and parse/validation error. Broken files retry about every 500 ms until fixed.</li>
+    <li><strong>Two-step saves:</strong> an 80 ms settling window avoids flashing an error banner between a truncate and a write.</li>
+    <li><strong>Schema edits:</strong> <code>schema.json</code> is never hot-applied. A live edit shows a restart notice, and the watcher never runs migrations. Startup checks schema/database mismatches and prints a <code>railui migrate</code> hint.</li>
+    <li><strong>Rust changes:</strong> actions, migrations, and <code>Cargo.toml</code> need a restart. Hot-swapping Rust actions as a worker library behind a stable C ABI is a planned roadmap item, not a claim of 1.0.</li>
+  </ul>
+  <p>Valid reloads measured under 200 ms on the test host as a write-to-repaint capture-return upper bound (worst 140.24 ms across output sizes and 6 CPU hogs). Another compositor, frame pacing, and slower machines remain unverified.</p>
+
+  <h2>How Studio works</h2>
+  <p>Studio is a separate binary and window. Its logic lives in <code>StudioState</code>, a GPUI-free module. That is why screen edits, grid math, undo/redo, recovery, conflicts, screen management, and schema calls can be tested without opening a window.</p>
+  <ul>
+    <li><strong>Grid:</strong> fixed 24 columns, 32 px rows, up to 120 rows. Nodes have minimum sizes and snap to grid cells. Drag moves, three handles resize, and previews commit on release or cancel if the pointer leaves the canvas.</li>
+    <li><strong>Saving:</strong> validates first, then writes pretty JSON through a temp file and rename. A file that changed on disk while dirty triggers a conflict with explicit <strong>Overwrite</strong> or <strong>Discard</strong>.</li>
+    <li><strong>Recovery:</strong> while dirty, Studio writes <code>.railui/recovery/&lt;screen-id&gt;.json</code> about every 300 ms and restores valid snapshots on open. Saving, discarding, reloading, or switching clears them. The newest edits before a hard crash can be lost.</li>
+    <li><strong>Close guard:</strong> closing a dirty window opens an in-app Save &amp; Close / Discard &amp; Close / Cancel prompt; Escape cancels.</li>
+    <li><strong>Shortcuts:</strong> Ctrl+S, Ctrl+Z, Ctrl+Shift+Z/Ctrl+Y, Delete/Backspace, and Escape, with input-focus protection. Other buttons remain pointer-only; the runtime keyboard-only CRUD path is incomplete.</li>
+    <li><strong>Screens and schema:</strong> New creates missing default screens; Rename edits the title; Delete refuses dirty/external/last-screen cases and removes the file plus recovery snapshot. The Schema panel adds a resource or field and renames a table through codegen. Schema writes require a clean screen and an unchanged <code>schema.json</code>. If codegen fails partway through, Studio re-reads schema and screen entries from disk instead of keeping stale state. Studio never runs migrations.</li>
+  </ul>
+  <p><strong>Why a table rename instead of a free screen-id editor?</strong> Screen ids are tied to the resource table by the runtime contract: <code>posts.list</code>, <code>posts.new</code>, <code>posts.edit</code>. A free-standing id rename would break that contract. Renaming the table moves all three default screens and writes the matching SQLite migration, so code, screens, schema, and data stay aligned. Adding extra custom screen ids is still out of scope.</p>
+  <div class="shots">
+    <figure class="shot">
+      <div class="bar"><span class="dots"><i></i><i></i><i></i></span><span class="url">railui-studio · Schema panel</span><span class="tag">STUDIO · 1400×900</span></div>
+      <img src="img/studio-selected-1400x900.png" width="1400" height="900" alt="Studio with Screens actions, Schema panel, component palette, canvas with selected Search node, and inspector." loading="lazy">
+      <figcaption><b>Screens + schema in one panel.</b> New/Rename/Delete screens; + Resource, + Field, and Rename table; plus the usual grid editor and inspector.</figcaption>
+    </figure>
+    <figure class="shot">
+      <div class="bar"><span class="dots"><i></i><i></i><i></i></span><span class="url">railui-studio · Add field</span><span class="tag">STUDIO · 1400×900</span></div>
+      <img src="img/studio-add-field-1400x900.png" width="1400" height="900" alt="Studio Add field dialog with name, default, type, and Required, Unique, In list, and Searchable toggles." loading="lazy">
+      <figcaption><b>Field dialogs enforce the same rules as the CLI.</b> Defaults are parsed by type; required fields need defaults on existing tables; unique fields reject non-null defaults.</figcaption>
+    </figure>
+  </div>
+
+  <h2>How railui is verified</h2>
+  <p>Verification is layered so a green build does not get mistaken for proof of everything:</p>
+  <table>
+    <thead><tr><th>Layer</th><th>What it checks</th><th>What it cannot prove</th></tr></thead>
+    <tbody>
+      <tr><td><strong>Rust workspace tests</strong></td><td>170 tests: core schema/screen/grid, data CRUD/relations/soft delete/migrations/search, codegen create/alter/rename, CLI e2e, UI grid math, runtime flow/actions/watch, Studio state/recovery/shortcuts/workspace editing, tasklist example.</td><td>Window launch, real input, visual layout, performance on your hardware.</td></tr>
+      <tr><td><strong>Formatting and all-targets check</strong></td><td><code>cargo fmt --all --check</code> and <code>cargo check --workspace --all-targets --locked</code> run in CI and locally.</td><td>Runtime behavior; generated project builds outside the workspace (checked separately with <code>--vendor</code>).</td></tr>
+      <tr><td><strong>Live desktop smokes</strong></td><td>Isolated headless Sway + Xwayland runs: CLI walkthrough, runtime pointer/keyboard CRUD, live reload/schema notice, Studio shortcuts/recovery/close prompt, X11 client smoke, default-size screenshot capture.</td><td>Native Xorg sessions, other compositors, IME, clipboard, screen readers, high-DPI, scroll smoothness.</td></tr>
+      <tr><td><strong>Performance harnesses</strong></td><td>Cold start, reload latency, UI timing capture-return bounds, search tail checks over 100,000 rows, with raw samples kept in the performance doc.</td><td>GPU scanout, OS-wide cache drop, slower machines, CJK fallback scan latency, trigram write cost.</td></tr>
+      <tr><td><strong>Screenshot review</strong></td><td>Default-size runtime new/edit/error and Studio selection/drag/resize/conflict, close prompt, and new schema dialogs viewed and recorded in <code>docs/visual-review.md</code>.</td><td>Pointer feel, hover/focus states, accessibility semantics, every interactive path.</td></tr>
+    </tbody>
+  </table>
+  <div class="callout"><p><strong>The rule:</strong> if a behavior was not checked, say so. The limitations page and visual review name unverified areas on purpose. That honesty is part of the design, not a footnote.</p></div>
+
+  <h2>Tradeoffs and limits</h2>
+  <table>
+    <thead><tr><th>Decision</th><th>Why</th><th>Cost</th></tr></thead>
+    <tbody>
+      <tr><td><strong>Local single-user SQLite</strong></td><td>One file, no server, fast setup, easy backup.</td><td>No auth, roles, multi-user merge, sync, or network access.</td></tr>
+      <tr><td><strong>Native GPUI window</strong></td><td>One Rust binary, GPU rendering, no webview.</td><td>Linux-only 1.0, Vulkan/desktop build deps, GPUI pinned pre-1.0.</td></tr>
+      <tr><td><strong>Additive generated migrations</strong></td><td>Safe automatic changes; destructive ones need human review.</td><td>Dropping fields or changing storage rules needs a hand-written migration.</td></tr>
+      <tr><td><strong>Fixed screen ids per table</strong></td><td>Runtime routing stays simple and predictable.</td><td>One list/new/edit screen per resource; no extra custom screens.</td></tr>
+      <tr><td><strong>Two FTS5 indexes + fallback</strong></td><td>Latin prefix search and CJK substring search without a custom tokenizer.</td><td>Extra index size/write work; short CJK scans cost more; no fuzzy/stemming.</td></tr>
+      <tr><td><strong>Screen hot reload only</strong></td><td>Validated JSON can swap safely; schema/code changes affect data or binaries.</td><td>Schema, migrations, and Rust actions need a restart.</td></tr>
+      <tr><td><strong>Refuse cascading deletes</strong></td><td>Prevents silent data loss through relations.</td><td>Deleting a referenced row requires handling references first.</td></tr>
+    </tbody>
+  </table>
+
+  <h2>How to read the code</h2>
+  <table>
+    <thead><tr><th>Crate</th><th>Responsibility</th></tr></thead>
+    <tbody>
+      <tr><td><strong><code>railui-core</code></strong></td><td>Schema/screen document types, validation (relations, soft delete, grid rules), loaders, atomic writes. No GPUI, no SQLite.</td></tr>
+      <tr><td><strong><code>railui-data</code></strong></td><td>SQLite connection, checksummed migrations, CRUD, validation, unique checks, relations and joined display, soft delete/trash, FTS5 search, sorting, paging, benchmark.</td></tr>
+      <tr><td><strong><code>railui-codegen</code></strong></td><td>Project scaffold and <code>--vendor</code>, field-spec parser, default screens, create/alter/rename migration SQL, generated Rust models.</td></tr>
+      <tr><td><strong><code>railui-ui</code></strong></td><td>Pinned GPUI and gpui-component wrapper, theme, widgets, static preview renderer. Only crate that names GPUI.</td></tr>
+      <tr><td><strong><code>railui-runtime</code></strong></td><td>Project resolution, startup checks, native window, CRUD screen state, built-in and custom sync/async actions, screen watcher.</td></tr>
+      <tr><td><strong><code>railui-studio</code></strong></td><td>Pure <code>StudioState</code> plus GPUI window: grid editing, history, recovery, conflicts, screen/schema dialogs, table rename.</td></tr>
+      <tr><td><strong><code>railui-cli</code></strong></td><td>The <code>railui</code> command and child-process launch of apps and Studio.</td></tr>
+    </tbody>
+  </table>
+
+  <div class="endlinks">
+    <h2>Keep reading</h2>
+    <div class="links">
+      <a class="btn" href="demo.html">Try the live demo →</a>
+      <a class="btn ghost" href="../railui.html">Project page</a>
+      <a class="btn ghost" href="blog.html">Post-1.0 field notes</a>
+      <a class="btn ghost" href="https://github.com/Bindles/railui">GitHub source</a>
+      <a class="btn ghost" href="https://github.com/Bindles/railui/blob/main/docs/architecture.md">Architecture doc</a>
+      <a class="btn ghost" href="https://github.com/Bindles/railui/blob/main/docs/limitations.md">Limitations</a>
+      <a class="btn ghost" href="https://github.com/Bindles/railui/blob/main/docs/ROADMAP.md">Roadmap</a>
+    </div>
+  </div>
+</article>
+</main>
+<footer class="foot"><div class="wrap">
+  <span>Built by <a href="https://github.com/Bindles">Bindles</a> · railui 1.0.0 + post-1.0 · Apache-2.0</span>
+  <span><a href="../railui.html">Project</a> · <a href="demo.html">Live demo</a> · <a href="blog.html">Blog</a> · <a href="https://github.com/Bindles/railui">GitHub</a> · <a href="../">Project map</a></span>
+</div></footer>
+</body>
+</html>
